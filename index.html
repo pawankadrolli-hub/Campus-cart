@@ -303,7 +303,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
-    const SUPABASE_URL = 'https://kbjvlyggqdubaxmhgceg.supabase.co';
+    const SUPABASE_URL = 'https://vbjvtyggqolubaxmhgcg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
     const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
 
@@ -499,7 +499,7 @@
       const category = document.getElementById('categoryFilter').value;
       const grid = document.getElementById('productGrid');
       const filtered = items.filter(item => {
-const matchesCat = category === 'All' || item.category === category;
+        const matchesCat = category === 'All' || item.category === category;
         const matchesQuery = item.title.toLowerCase().includes(query) || (item.description && item.description.toLowerCase().includes(query)) || item.seller_name.toLowerCase().includes(query);
         return matchesCat && matchesQuery;
       });
@@ -673,7 +673,6 @@ const matchesCat = category === 'All' || item.category === category;
     function closeOnBackdrop(e, id) { if (e.target.id === id) document.getElementById(id).classList.remove('open'); }
 
     initApp();
-   </script>
-   </body>
-   </html>
-      
+  </script>
+</body>
+</html>
