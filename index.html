@@ -1,212 +1,859 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Campus Cart - Student Marketplace</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f4f6f9; color: #333; }
-        
-        /* Top Utility Bar */
-        .top-bar { background: #001f3f; color: white; display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 2rem; font-size: 0.9rem; }
-        .top-bar span { color: #28a745; font-weight: bold; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Cart — Student Peer-to-Peer Marketplace</title>
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+      --radius: 12px;
+    }
 
-        /* Header Banner with Text Logo */
-        header { background: white; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .logo-text { font-size: 1.8rem; font-weight: bold; color: #004080; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
-        .header-tagline { color: #555; font-size: 0.95rem; font-weight: 600; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
 
-        /* Navigation Menu */
-        nav { background: #002b5c; display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
-        .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
-        .nav-links a { text-decoration: none; color: white; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.3rem; transition: color 0.2s; }
-        .nav-links a:hover, .nav-links a.active { color: #28a745; }
-        
-        .post-btn { background: #28a745; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: background 0.2s; }
-        .post-btn:hover { background: #218838; }
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
-        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
-        .section-title { margin-bottom: 1.5rem; color: #004080; display: flex; justify-content: space-between; align-items: center; }
+    /* Navigation Bar */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
 
-        /* Form Modal */
-        #postFormContainer { display: none; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); margin-bottom: 2rem; border-left: 5px solid #28a745; }
-        #postFormContainer h3 { margin-bottom: 1rem; color: #004080; }
-        .form-row { display: flex; gap: 1rem; }
-        .form-group { margin-bottom: 1rem; flex: 1; }
-        .form-group label { display: block; margin-bottom: 0.3rem; font-weight: bold; font-size: 0.9rem; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-        .submit-btn { background: #28a745; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; font-weight: bold; cursor: pointer; }
-        .submit-btn:hover { background: #218838; }
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
 
-        /* Grid & Cards */
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 6px 12px rgba(0,0,0,0.12); }
-        .card-img-placeholder { height: 160px; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #adb5bd; }
-        .card-body { padding: 1.5rem; }
-        .card h3 { color: #004080; margin-bottom: 0.5rem; font-size: 1.2rem; }
-        .card p { color: #666; font-size: 0.95rem; margin-bottom: 0.8rem; }
-        .details-tag { display: inline-block; background: #e2f0d9; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold; color: #385723; margin-right: 0.4rem; margin-bottom: 0.8rem; }
-        .price { color: #28a745; font-size: 1.3rem; font-weight: bold; margin-bottom: 1rem; }
-        .btn { display: block; width: 100%; background: #004080; color: white; text-align: center; padding: 0.75rem; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; text-decoration: none; transition: background 0.2s; }
-        .btn:hover { background: #002b5c; }
-        
-        footer { text-align: center; padding: 2.5rem; color: #777; margin-top: 4rem; border-top: 1px solid #ddd; background: white; }
-    </style>
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand span {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+      font-size: 1.1rem;
+    }
+
+    .search-filter-group {
+      display: flex;
+      flex: 1;
+      max-width: 500px;
+      gap: 0.5rem;
+    }
+
+    .search-filter-group input,
+    .search-filter-group select {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: var(--bg);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-filter-group input {
+      flex: 1;
+    }
+
+    .search-filter-group input:focus,
+    .search-filter-group select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.56rem 0.95rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-admin {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .btn-admin:hover {
+      background: #fde68a;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg);
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    .icon-btn {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.52rem 0.72rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--text-main);
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .section-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .results-meta {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 190px;
+      background: #e2e8f0;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .card-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    .wishlist-toggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s;
+    }
+
+    .wishlist-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .wishlist-toggle.active {
+      color: var(--danger);
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      gap: 0.4rem;
+    }
+
+    .condition-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .cond-brand-new { background: #dcfce7; color: #166534; }
+    .cond-like-new { background: #dbeafe; color: #1e40af; }
+    .cond-good { background: #fef9c3; color: #854d0e; }
+    .cond-fair { background: #ffedd5; color: #9a3412; }
+    .cond-heavily-used { background: #fee2e2; color: #991b1b; }
+
+    .year-tag {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .card-title:hover {
+      color: var(--primary);
+    }
+
+    .card-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-seller {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+    }
+
+    /* Views */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.75rem;
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .profile-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .info-box label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .info-box p {
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin-top: 0.15rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 0.65rem 1.1rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Request & Admin Cards */
+    .request-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .status-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-approved {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Modals & Drawers */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 1rem;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    /* Slide-over Drawers */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 250;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: slideLeft 0.22s ease;
+    }
+
+    @keyframes slideLeft {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .drawer-header {
+      padding: 1.15rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-body {
+      padding: 1.15rem 1.25rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .drawer-footer {
+      padding: 1.15rem 1.25rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .drawer-item {
+      display: flex;
+      gap: 0.85rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .drawer-item img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e2e8f0;
+    }
+
+    .drawer-item-info {
+      flex: 1;
+    }
+
+    .drawer-item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .drawer-item-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .preview-strip {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .preview-strip img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Detail Modal Gallery */
+    .detail-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-main-img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #e2e8f0;
+    }
+
+    .detail-thumbs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .detail-thumbs img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .detail-thumbs img.active {
+      border-color: var(--primary);
+    }
+
+    .privacy-box {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #334155;
+      margin-top: 0.35rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 400;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: #fff;
+      padding: 0.75rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .search-filter-group {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Top Utility Bar -->
-    <div class="top-bar">
-        <div>🎓 Welcome to <span>Campus Cart</span> - Student Marketplace</div>
-        <div>Support: help@campuscart.edu</div>
+  <!-- Top Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="switchView('marketplace')">
+        <span>CC</span> Campus Cart
+      </div>
+
+      <div class="search-filter-group">
+        <input type="text" id="searchInput" placeholder="Search textbooks, calculators, cycles..." oninput="renderMarketplace()" />
+        <select id="categoryFilter" onchange="renderMarketplace()">
+          <option value="All">All Categories</option>
+          <option value="Textbooks">Textbooks</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Hostel Essentials">Hostel Essentials</option>
+          <option value="Transport">Transport</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="requireAuth(() => openModal('sellModal'))">+ Sell Item</button>
+        <button class="btn btn-admin" id="adminNavBtn" style="display:none;" onclick="switchView('admin')">
+          🛡️ Admin Approvals (<span id="pendingAdminCount">0</span>)
+        </button>
+        <button class="icon-btn" title="Wishlist" onclick="openDrawer('wishlistDrawer')">
+          ♥ <span class="badge-count" id="wishlistBadge">0</span>
+        </button>
+        <button class="icon-btn" title="Shopping Cart" onclick="openDrawer('cartDrawer')">
+          🛒 <span class="badge-count" id="cartBadge">0</span>
+        </button>
+        <button class="btn btn-outline" id="profileNavBtn" onclick="handleProfileNavClick()">👤 Login / Sign Up</button>
+      </div>
     </div>
+  </header>
 
-    <!-- Header Banner -->
-    <header>
-        <div class="logo-text">🎓 Campus Cart</div>
-        <div class="header-tagline">
-            <p>Buy • Sell • Connect</p>
+  <!-- Main Content Area -->
+  <main>
+    <!-- 1. Marketplace Home View -->
+    <section id="marketplaceView" class="view-section active">
+      <div class="section-header">
+        <h1>Campus Marketplace Feed</h1>
+        <span class="results-meta" id="resultsCount">Loading listings...</span>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- 2. User Profile & Contact Requests View -->
+    <section id="profileView" class="view-section">
+      <div class="section-header">
+        <h1>Student Profile</h1>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-outline" onclick="switchView('marketplace')">← Back to Marketplace</button>
+          <button class="btn btn-danger" onclick="handleLogout()">Log Out</button>
         </div>
-    </header>
+      </div>
 
-    <!-- Navigation Bar -->
-    <nav>
-        <ul class="nav-links">
-            <li><a href="#" class="active">🏠 Home</a></li>
-            <li><a href="#" onclick="alert('Your Cart is empty. Add items from listings!'); return false;">🛒 Cart <span style="background:#28a745; color:white; padding:0.1rem 0.4rem; border-radius:50%; font-size:0.8rem;">0</span></a></li>
-            <li><a href="#" onclick="alert('Your Wishlist is empty!'); return false;">❤️ Wishlist</a></li>
-            <li><a href="#" onclick="alert('User Profile: Student Account active.'); return false;">👤 My Profile</a></li>
-        </ul>
-        <button class="post-btn" onclick="toggleForm()">+ Post an Item</button>
-    </nav>
-
-    <div class="container">
-        
-        <!-- Interactive Listing Form -->
-        <div id="postFormContainer">
-            <h3>List Your Item For Sale</h3>
-            <form id="itemForm" onsubmit="addItem(event)">
-                <div class="form-group">
-                    <label>Item Title</label>
-                    <input type="text" id="title" placeholder="e.g., Engineering Calculus Textbook, Bicycle" required>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Condition</label>
-                        <select id="condition" required>
-                            <option value="">Select Condition</option>
-                            <option value="Brand New">Brand New</option>
-                            <option value="Like New">Like New</option>
-                            <option value="Good Condition">Good Condition</option>
-                            <option value="Fair / Used">Fair / Used</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Color</label>
-                        <input type="text" id="color" placeholder="e.g., Black, Blue, Silver" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Price</label>
-                    <input type="text" id="price" placeholder="e.g., $25.00 or ₹500" required>
-                </div>
-                <div class="form-group">
-                    <label>Description & Pickup Location</label>
-                    <textarea id="description" placeholder="Describe the item and where to meet on campus..." rows="2" required></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Your Email (for buyer contact)</label>
-                    <input type="email" id="email" placeholder="your-email@college.edu" required>
-                </div>
-                <button type="submit" class="submit-btn">Publish Listing Live</button>
-            </form>
+      <div class="profile-card">
+        <div class="profile-top">
+          <div>
+            <h2 id="profDisplayName">Student Name</h2>
+            <p id="profEmailBadge" style="color: var(--text-muted); font-size: 0.9rem;">student@campus.edu</p>
+          </div>
+          <button class="btn btn-outline" onclick="toggleProfileEdit()">Edit Profile</button>
         </div>
 
-        <div class="section-title">
-            <h2>Featured Student Marketplace Listings</h2>
+        <div id="profileReadView" class="profile-info-grid">
+          <div class="info-box"><label>College / Department</label><p id="profDept">—</p></div>
+          <div class="info-box"><label>Hostel / Dorm</label><p id="profHostel">—</p></div>
+          <div class="info-box"><label>Contact Number / Email</label><p id="profContact">—</p></div>
         </div>
-        
-        <!-- Listings Grid -->
-        <div class="grid" id="listingsGrid">
-            <!-- Dynamic items loaded here -->
-        </div>
-    </div>
 
-    <footer>
-        <p>&copy; 2026 Campus Cart. Built for students, by students.</p>
-    </footer>
+        <form id="profileEditForm" style="display: none; margin-top: 1rem;" onsubmit="saveProfile(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="editName" required />
+            </div>
+            <div class="form-group">
+              <label>College / Department</label>
+              <input type="text" id="editDept" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Hostel / Dorm</label>
+              <input type="text" id="editHostel" required />
+            </div>
+            <div class="form-group">
+              <label>Contact Number (Hidden from buyers until Admin approves)</label>
+              <input type="text" id="editContact" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </form>
+      </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', loadListings);
-
-        function toggleForm() {
-            const formBox = document.getElementById('postFormContainer');
-            formBox.style.display = formBox.style.display === 'block' ? 'none' : 'block';
-        }
-
-        function addItem(event) {
-            event.preventDefault();
-
-            const newItem = {
-                title: document.getElementById('title').value,
-                condition: document.getElementById('condition').value,
-                color: document.getElementById('color').value,
-                price: document.getElementById('price').value,
-                description: document.getElementById('description').value,
-                email: document.getElementById('email').value
-            };
-
-            let listings = JSON.parse(localStorage.getItem('campusCartListings')) || [];
-            listings.unshift(newItem);
-            localStorage.setItem('campusCartListings', JSON.stringify(listings));
-
-            loadListings();
-            document.getElementById('itemForm').reset();
-            document.getElementById('postFormContainer').style.display = 'none';
-        }
-
-        function loadListings() {
-            const grid = document.getElementById('listingsGrid');
-            let listings = JSON.parse(localStorage.getItem('campusCartListings')) || [];
-
-            if (listings.length === 0) {
-                listings = [{
-                    title: "TI-84 Plus Graphing Calculator",
-                    condition: "Like New",
-                    color: "Black",
-                    price: "$45.00",
-                    description: "Essential for math classes. Works perfectly.",
-                    email: "support@campuscart.edu"
-                }];
-            }
-
-            grid.innerHTML = "";
-            listings.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `
-                    <div class="card-img-placeholder">📦</div>
-                    <div class="card-body">
-                        <h3>${escapeHtml(item.title)}</h3>
-                        <div>
-                            <span class="details-tag">🏷️ ${escapeHtml(item.condition)}</span>
-                            <span class="details-tag">🎨 ${escapeHtml(item.color)}</span>
-                        </div>
-                        <p>${escapeHtml(item.description)}</p>
-                        <div class="price">${escapeHtml(item.price)}</div>
-                        <a href="mailto:${escapeHtml(item.email)}?subject=Interested in ${encodeURIComponent(item.title)}" class="btn">Contact Seller</a>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function escapeHtml(text) {
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        }
-    </script>
-
-</body>
-</html>
+      <div class="tabs">
+        <button class="tab-btn activ
