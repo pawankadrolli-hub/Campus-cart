@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Campus Cart — Student Peer-to-Peer Marketplace</title>
-  <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -17,754 +16,109 @@
       --border: #e2e8f0;
       --danger: #ef4444;
       --success: #10b981;
-      --warning: #f59e0b;
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
       --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
       --radius: 12px;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* Navigation Bar */
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0.85rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand span {
-      background: var(--primary);
-      color: #fff;
-      padding: 0.2rem 0.5rem;
-      border-radius: 8px;
-      font-size: 1.1rem;
-    }
-
-    .search-filter-group {
-      display: flex;
-      flex: 1;
-      max-width: 500px;
-      gap: 0.5rem;
-    }
-
-    .search-filter-group input,
-    .search-filter-group select {
-      padding: 0.6rem 0.85rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: var(--bg);
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-filter-group input {
-      flex: 1;
-    }
-
-    .search-filter-group input:focus,
-    .search-filter-group select:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 0.56rem 0.95rem;
-      border-radius: 8px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      transition: all 0.2s ease;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-success:hover {
-      background: #059669;
-    }
-
-    .btn-admin {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-
-    .btn-admin:hover {
-      background: #fde68a;
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-    }
-
-    .btn-outline:hover {
-      background: var(--bg);
-      border-color: #cbd5e1;
-    }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: var(--danger);
-    }
-
-    .btn-danger:hover {
-      background: #fecaca;
-    }
-
-    .icon-btn {
-      position: relative;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.52rem 0.72rem;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 1rem;
-      color: var(--text-main);
-      transition: all 0.2s;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .badge-count {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      min-width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-    }
-
-    /* Main Layout */
-    main {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 4rem;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .section-header h1 {
-      font-size: 1.5rem;
-      font-weight: 700;
-    }
-
-    .results-meta {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    /* Product Grid */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 1.35rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
-    }
-
-    .card-img-wrap {
-      position: relative;
-      height: 190px;
-      background: #e2e8f0;
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
-    .card:hover .card-img-wrap img {
-      transform: scale(1.04);
-    }
-
-    .wishlist-toggle {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(255, 255, 255, 0.92);
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s;
-    }
-
-    .wishlist-toggle:hover {
-      transform: scale(1.1);
-    }
-
-    .wishlist-toggle.active {
-      color: var(--danger);
-    }
-
-    .card-body {
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .card-meta-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.45rem;
-      gap: 0.4rem;
-    }
-
-    .condition-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); line-height: 1.5; min-height: 100vh; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); }
+    .nav-container { max-width: 1280px; margin: 0 auto; padding: 0.85rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem; }
+    .brand { display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem; font-weight: 800; color: var(--primary); cursor: pointer; user-select: none; }
+    .brand span { background: var(--primary); color: #fff; padding: 0.2rem 0.5rem; border-radius: 8px; font-size: 1.1rem; }
+    .search-filter-group { display: flex; flex: 1; max-width: 500px; gap: 0.5rem; }
+    .search-filter-group input, .search-filter-group select { padding: 0.6rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; background: var(--bg); color: var(--text-main); outline: none; }
+    .search-filter-group input { flex: 1; }
+    .search-filter-group input:focus, .search-filter-group select:focus { border-color: var(--primary); background: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .btn { padding: 0.56rem 0.95rem; border-radius: 8px; border: none; font-weight: 600; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.2s ease; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-admin { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .icon-btn { position: relative; background: var(--bg); border: 1px solid var(--border); padding: 0.52rem 0.72rem; border-radius: 8px; cursor: pointer; font-size: 1rem; color: var(--text-main); }
+    .badge-count { position: absolute; top: -6px; right: -6px; background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem; }
+    .section-header h1 { font-size: 1.5rem; font-weight: 700; }
+    .results-meta { color: var(--text-muted); font-size: 0.9rem; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 1.35rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .card-img-wrap { position: relative; height: 190px; background: #e2e8f0; cursor: pointer; overflow: hidden; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .wishlist-toggle { position: absolute; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.92); border: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .wishlist-toggle.active { color: var(--danger); }
+    .card-body { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
+    .card-meta-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.4rem; }
+    .condition-badge { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; text-transform: uppercase; }
     .cond-brand-new { background: #dcfce7; color: #166534; }
     .cond-like-new { background: #dbeafe; color: #1e40af; }
     .cond-good { background: #fef9c3; color: #854d0e; }
     .cond-fair { background: #ffedd5; color: #9a3412; }
     .cond-heavily-used { background: #fee2e2; color: #991b1b; }
-
-    .year-tag {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-      cursor: pointer;
-      color: var(--text-main);
-    }
-
-    .card-title:hover {
-      color: var(--primary);
-    }
-
-    .card-price {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 0.4rem;
-    }
-
-    .card-seller {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 0.9rem;
-    }
-
-    .card-actions {
-      margin-top: auto;
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .card-actions .btn {
-      flex: 1;
-    }
-
-    /* Views */
-    .view-section {
-      display: none;
-    }
-
-    .view-section.active {
-      display: block;
-    }
-
-    .profile-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 1.75rem;
-    }
-
-    .profile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .profile-info-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-
-    .info-box label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .info-box p {
-      font-weight: 600;
-      font-size: 0.98rem;
-      margin-top: 0.15rem;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-      border-bottom: 2px solid var(--border);
-      margin-bottom: 1.25rem;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: none;
-      border: none;
-      padding: 0.65rem 1.1rem;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -2px;
-    }
-
-    .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
-
-    /* Request & Admin Cards */
-    .request-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .status-pill {
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .status-pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .status-approved {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    /* Modals & Drawers */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 1rem;
-    }
-
-    .backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 1.5rem;
-      box-shadow: var(--shadow-lg);
-      animation: popIn 0.2s ease;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.1rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 1.4rem;
-      cursor: pointer;
-      color: var(--text-muted);
-    }
-
-    /* Slide-over Drawers */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      justify-content: flex-end;
-      z-index: 250;
-    }
-
-    .drawer-backdrop.open {
-      display: flex;
-    }
-
-    .drawer {
-      background: var(--surface);
-      width: 100%;
-      max-width: 420px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-lg);
-      animation: slideLeft 0.22s ease;
-    }
-
-    @keyframes slideLeft {
-      from { transform: translateX(100%); }
-      to { transform: translateX(0); }
-    }
-
-    .drawer-header {
-      padding: 1.15rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .drawer-body {
-      padding: 1.15rem 1.25rem;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .drawer-footer {
-      padding: 1.15rem 1.25rem;
-      border-top: 1px solid var(--border);
-      background: var(--bg);
-    }
-
-    .drawer-item {
-      display: flex;
-      gap: 0.85rem;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid var(--border);
-      align-items: center;
-    }
-
-    .drawer-item img {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #e2e8f0;
-    }
-
-    .drawer-item-info {
-      flex: 1;
-    }
-
-    .drawer-item-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .drawer-item-meta {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    /* Forms */
-    .form-group {
-      margin-bottom: 0.95rem;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 0.35rem;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 0.62rem 0.8rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-    }
-
-    .preview-strip {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-top: 0.5rem;
-    }
-
-    .preview-strip img {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    /* Detail Modal Gallery */
-    .detail-gallery {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
-    }
-
-    .detail-main-img {
-      width: 100%;
-      height: 270px;
-      object-fit: cover;
-      border-radius: 10px;
-      background: #e2e8f0;
-    }
-
-    .detail-thumbs {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .detail-thumbs img {
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 6px;
-      cursor: pointer;
-      border: 2px solid transparent;
-    }
-
-    .detail-thumbs img.active {
-      border-color: var(--primary);
-    }
-
-    .privacy-box {
-      background: #f1f5f9;
-      border: 1px dashed #94a3b8;
-      padding: 0.75rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      color: #334155;
-      margin-top: 0.35rem;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 3rem 1rem;
-      color: var(--text-muted);
-    }
-
-    /* Toast Notifications */
-    .toast-container {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      z-index: 400;
-    }
-
-    .toast {
-      background: #1e293b;
-      color: #fff;
-      padding: 0.75rem 1.1rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      box-shadow: var(--shadow-md);
-      animation: fadeUp 0.2s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 768px) {
-      .search-filter-group {
-        order: 3;
-        max-width: 100%;
-        width: 100%;
-      }
-      .form-row {
-        grid-template-columns: 1fr;
-      }
-    }
+    .year-tag { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.25rem; cursor: pointer; }
+    .card-price { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin-bottom: 0.4rem; }
+    .card-seller { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.9rem; }
+    .card-actions { margin-top: auto; display: flex; gap: 0.5rem; }
+    .card-actions .btn { flex: 1; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 1.75rem; }
+    .profile-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+    .profile-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .info-box label { display: block; font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    .info-box p { font-weight: 600; font-size: 0.98rem; margin-top: 0.15rem; }
+    .tabs { display: flex; gap: 0.5rem; border-bottom: 2px solid var(--border); margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab-btn { background: none; border: none; padding: 0.65rem 1.1rem; font-weight: 600; font-size: 0.95rem; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .request-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .status-pill { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
+    .backdrop.open { display: flex; }
+    .modal { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; padding: 1.5rem; box-shadow: var(--shadow-lg); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+    .close-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-muted); }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; justify-content: flex-end; z-index: 250; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { background: var(--surface); width: 100%; max-width: 420px; height: 100%; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+    .drawer-header { padding: 1.15rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { padding: 1.15rem 1.25rem; overflow-y: auto; flex: 1; }
+    .drawer-footer { padding: 1.15rem 1.25rem; border-top: 1px solid var(--border); background: var(--bg); }
+    .drawer-item { display: flex; gap: 0.85rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); align-items: center; }
+    .drawer-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
+    .drawer-item-info { flex: 1; }
+    .drawer-item-title { font-weight: 700; font-size: 0.95rem; }
+    .drawer-item-meta { font-size: 0.82rem; color: var(--text-muted); }
+    .form-group { margin-bottom: 0.95rem; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.62rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; outline: none; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .preview-strip { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+    .preview-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .detail-gallery { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+    .detail-main-img { width: 100%; height: 270px; object-fit: cover; border-radius: 10px; background: #e2e8f0; }
+    .detail-thumbs { display: flex; gap: 0.5rem; }
+    .detail-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+    .detail-thumbs img.active { border-color: var(--primary); }
+    .privacy-box { background: #f1f5f9; border: 1px dashed #94a3b8; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; color: #334155; margin-top: 0.35rem; }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+    .toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 400; }
+    .toast { background: #1e293b; color: #fff; padding: 0.75rem 1.1rem; border-radius: 8px; font-size: 0.9rem; font-weight: 500; box-shadow: var(--shadow-md); }
+    @media (max-width: 768px) { .search-filter-group { order: 3; max-width: 100%; width: 100%; } .form-row { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation -->
   <header>
     <div class="nav-container">
-      <div class="brand" onclick="switchView('marketplace')">
-        <span>CC</span> Campus Cart
-      </div>
-
+      <div class="brand" onclick="switchView('marketplace')"><span>CC</span> Campus Cart</div>
       <div class="search-filter-group">
         <input type="text" id="searchInput" placeholder="Search textbooks, calculators, cycles..." oninput="renderMarketplace()" />
         <select id="categoryFilter" onchange="renderMarketplace()">
@@ -777,26 +131,19 @@
           <option value="Other">Other</option>
         </select>
       </div>
-
       <div class="nav-actions">
         <button class="btn btn-primary" onclick="requireAuth(() => openModal('sellModal'))">+ Sell Item</button>
         <button class="btn btn-admin" id="adminNavBtn" style="display:none;" onclick="switchView('admin')">
           🛡️ Admin Approvals (<span id="pendingAdminCount">0</span>)
         </button>
-        <button class="icon-btn" title="Wishlist" onclick="openDrawer('wishlistDrawer')">
-          ♥ <span class="badge-count" id="wishlistBadge">0</span>
-        </button>
-        <button class="icon-btn" title="Shopping Cart" onclick="openDrawer('cartDrawer')">
-          🛒 <span class="badge-count" id="cartBadge">0</span>
-        </button>
+        <button class="icon-btn" title="Wishlist" onclick="openDrawer('wishlistDrawer')">♥ <span class="badge-count" id="wishlistBadge">0</span></button>
+        <button class="icon-btn" title="Shopping Cart" onclick="openDrawer('cartDrawer')">🛒 <span class="badge-count" id="cartBadge">0</span></button>
         <button class="btn btn-outline" id="profileNavBtn" onclick="handleProfileNavClick()">👤 Login / Sign Up</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
   <main>
-    <!-- 1. Marketplace Home View -->
     <section id="marketplaceView" class="view-section active">
       <div class="section-header">
         <h1>Campus Marketplace Feed</h1>
@@ -805,7 +152,6 @@
       <div class="product-grid" id="productGrid"></div>
     </section>
 
-    <!-- 2. User Profile & Contact Requests View -->
     <section id="profileView" class="view-section">
       <div class="section-header">
         <h1>Student Profile</h1>
@@ -814,7 +160,6 @@
           <button class="btn btn-danger" onclick="handleLogout()">Log Out</button>
         </div>
       </div>
-
       <div class="profile-card">
         <div class="profile-top">
           <div>
@@ -823,7 +168,512 @@
           </div>
           <button class="btn btn-outline" onclick="toggleProfileEdit()">Edit Profile</button>
         </div>
-
         <div id="profileReadView" class="profile-info-grid">
           <div class="info-box"><label>College / Department</label><p id="profDept">—</p></div>
-          <div class="info-box"><label>Hostel / Dorm</label><p id="profHostel">—
+          <div class="info-box"><label>Hostel / Dorm</label><p id="profHostel">—</p></div>
+          <div class="info-box"><label>Contact Number / Email</label><p id="profContact">—</p></div>
+        </div>
+        <form id="profileEditForm" style="display: none; margin-top: 1rem;" onsubmit="saveProfile(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="editName" required /></div>
+            <div class="form-group"><label>College / Department</label><input type="text" id="editDept" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Hostel / Dorm</label><input type="text" id="editHostel" required /></div>
+            <div class="form-group"><label>Contact Number (Hidden until Admin approves)</label><input type="text" id="editContact" required /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </form>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabListings" onclick="switchProfileTab('listings')">My Active Listings</button>
+        <button class="tab-btn" id="tabRequests" onclick="switchProfileTab('requests')">My Contact Requests</button>
+        <button class="tab-btn" id="tabWishlist" onclick="switchProfileTab('wishlist')">Saved Wishlist</button>
+      </div>
+      <div id="profileContentArea"></div>
+    </section>
+
+    <section id="adminView" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1>🛡️ Admin Contact Release Approvals</h1>
+          <p class="results-meta">Seller contact details stay hidden from buyers until you click Approve.</p>
+        </div>
+        <button class="btn btn-outline" onclick="switchView('marketplace')">← Back to Marketplace</button>
+      </div>
+      <div id="adminRequestsList"></div>
+    </section>
+  </main>
+
+  <div class="backdrop" id="authModal" onclick="closeOnBackdrop(event, 'authModal')">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-header"><h2 id="authModalTitle">Student Sign In</h2><button class="close-btn" onclick="closeModal('authModal')">&times;</button></div>
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div id="signupExtraFields" style="display: none;">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="authName" placeholder="e.g., Pawan Kadrolli" /></div>
+          <div class="form-row">
+            <div class="form-group"><label>Department *</label><input type="text" id="authDept" placeholder="e.g., CSE 3rd Year" /></div>
+            <div class="form-group"><label>Hostel / Dorm *</label><input type="text" id="authHostel" placeholder="e.g., Block A, Room 12" /></div>
+          </div>
+          <div class="form-group"><label>Phone Number (Private until Admin approves) *</label><input type="text" id="authPhone" placeholder="e.g., +91 98765 43210" /></div>
+        </div>
+        <div class="form-group"><label>Email Address *</label><input type="email" id="authEmail" placeholder="you@college.edu" required /></div>
+        <div class="form-group"><label>Password (min 6 characters) *</label><input type="password" id="authPassword" minlength="6" placeholder="••••••••" required /></div>
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">Log In</button>
+      </form>
+      <p style="text-align:center; margin-top:1rem; font-size:0.88rem; color:var(--text-muted);">
+        <span id="authSwitchText">New to Campus Cart?</span>
+        <a href="#" style="color:var(--primary); font-weight:600;" onclick="toggleAuthMode(event)" id="authSwitchLink">Create Student Account</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="backdrop" id="sellModal" onclick="closeOnBackdrop(event, 'sellModal')">
+    <div class="modal">
+      <div class="modal-header"><h2>List an Item for Sale</h2><button class="close-btn" onclick="closeModal('sellModal')">&times;</button></div>
+      <form id="sellForm" onsubmit="handleSellSubmit(event)">
+        <div class="form-group"><label>Item Title *</label><input type="text" id="itemTitle" placeholder="e.g., Casio fx-991EX Scientific Calculator" required /></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="itemCategory" required>
+              <option value="Textbooks">Textbooks</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Furniture">Furniture</option>
+              <option value="Hostel Essentials">Hostel Essentials</option>
+              <option value="Transport">Transport</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Price (₹) *</label><input type="number" id="itemPrice" min="0" placeholder="e.g., 650" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Condition *</label>
+            <select id="itemCondition" required>
+              <option value="Brand New">Brand New</option>
+              <option value="Like New">Like New</option>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Heavily Used">Heavily Used</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year of Purchase *</label>
+            <select id="itemYear" required>
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2023">2023</option>
+              <option value="2022">2022</option>
+              <option value="2021">2021</option>
+              <option value="2020">2020</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Color *</label><input type="text" id="itemColor" placeholder="e.g., Matte Black, Silver, Blue" required /></div>
+        <div class="form-group"><label>Description *</label><textarea id="itemDesc" rows="3" placeholder="Mention working condition or included accessories..." required></textarea></div>
+        <div class="form-group">
+          <label>Upload Photos (Multiple allowed)</label>
+          <input type="file" id="itemPhotos" accept="image/*" multiple onchange="previewUploadedPhotos(event)" />
+          <div class="preview-strip" id="photoPreviewStrip"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="publishBtn" style="width: 100%; margin-top: 0.5rem;">Publish Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="backdrop" id="detailModal" onclick="closeOnBackdrop(event, 'detailModal')"><div class="modal" id="detailModalContent"></div></div>
+
+  <div class="drawer-backdrop" id="wishlistDrawer" onclick="closeOnBackdrop(event, 'wishlistDrawer')">
+    <div class="drawer">
+      <div class="drawer-header"><h3>Saved Wishlist</h3><button class="close-btn" onclick="closeDrawer('wishlistDrawer')">&times;</button></div>
+      <div class="drawer-body" id="wishlistBody"></div>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="cartDrawer" onclick="closeOnBackdrop(event, 'cartDrawer')">
+    <div class="drawer">
+      <div class="drawer-header"><h3>Your Campus Cart</h3><button class="close-btn" onclick="closeDrawer('cartDrawer')">&times;</button></div>
+      <div class="drawer-body" id="cartBody"></div>
+      <div class="drawer-footer" id="cartFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://kjyvlyggqdubaxmhgceg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
+    const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
+
+    const memoryStorage = (() => {
+      let store = {};
+      return {
+        getItem: (key) => store[key] || null,
+        setItem: (key, value) => { store[key] = value; },
+        removeItem: (key) => { delete store[key]; }
+      };
+    })();
+
+    window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { storage: memoryStorage, persistSession: true, autoRefreshToken: true }
+    });
+
+    let currentUser = null;
+    let items = [];
+    let contactRequests = [];
+    let wishlist = [];
+    let cart = [];
+    try {
+      wishlist = JSON.parse(localStorage.getItem('cc_wishlist')) || [];
+      cart = JSON.parse(localStorage.getItem('cc_cart')) || [];
+    } catch (_) {}
+
+    let selectedPhotoFiles = [];
+    let currentProfileTab = 'listings';
+    let isSignUpMode = false;
+
+    function isAdmin() { return currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
+    function getUserProfile() {
+      const meta = (currentUser && currentUser.user_metadata) || {};
+      return {
+        name: meta.full_name || (currentUser ? currentUser.email.split('@')[0] : 'Student'),
+        dept: meta.dept || 'Campus Student',
+        hostel: meta.hostel || 'On-Campus Hostel',
+        contact: meta.phone || (currentUser ? currentUser.email : '')
+      };
+    }
+    function saveLocalCartWish() {
+      try { localStorage.setItem('cc_wishlist', JSON.stringify(wishlist)); localStorage.setItem('cc_cart', JSON.stringify(cart)); } catch (_) {}
+      updateBadges();
+    }
+    function updateBadges() {
+      document.getElementById('wishlistBadge').textContent = wishlist.length;
+      document.getElementById('cartBadge').textContent = cart.length;
+    }
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3400);
+    }
+    function getConditionClass(cond) { return 'cond-' + cond.toLowerCase().replace(/\s+/g, '-'); }
+
+    async function initApp() {
+      try {
+        const { data: { session } } = await window.sb.auth.getSession();
+        currentUser = session ? session.user : null;
+      } catch (err) { console.warn('Auth skipped:', err); }
+      updateAuthUI();
+      window.sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session ? session.user : null;
+        updateAuthUI();
+        loadContactRequests();
+      });
+      await loadListings();
+      await loadContactRequests();
+      updateBadges();
+    }
+
+    function updateAuthUI() {
+      const profileBtn = document.getElementById('profileNavBtn');
+      const adminBtn = document.getElementById('adminNavBtn');
+      profileBtn.textContent = currentUser ? `👤 ${getUserProfile().name}` : '👤 Login / Sign Up';
+      adminBtn.style.display = isAdmin() ? 'inline-flex' : 'none';
+    }
+    function requireAuth(cb) { if (!currentUser) { showToast('Please log in first.'); openModal('authModal'); return; } cb(); }
+    function handleProfileNavClick() { if (!currentUser) openModal('authModal'); else switchView('profile'); }
+
+    function toggleAuthMode(e) {
+      e.preventDefault();
+      isSignUpMode = !isSignUpMode;
+      document.getElementById('authModalTitle').textContent = isSignUpMode ? 'Create Student Account' : 'Student Sign In';
+      document.getElementById('signupExtraFields').style.display = isSignUpMode ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').textContent = isSignUpMode ? 'Sign Up' : 'Log In';
+      document.getElementById('authSwitchText').textContent = isSignUpMode ? 'Already have an account?' : 'New to Campus Cart?';
+      document.getElementById('authSwitchLink').textContent = isSignUpMode ? 'Log In' : 'Create Student Account';
+      ['authName', 'authDept', 'authHostel', 'authPhone'].forEach(id => { document.getElementById(id).required = isSignUpMode; });
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      if (isSignUpMode) {
+        const { error } = await window.sb.auth.signUp({
+          email, password,
+          options: { data: {
+            full_name: document.getElementById('authName').value.trim(),
+            dept: document.getElementById('authDept').value.trim(),
+            hostel: document.getElementById('authHostel').value.trim(),
+            phone: document.getElementById('authPhone').value.trim()
+          }}
+        });
+        btn.disabled = false;
+        if (error) { showToast('Sign up failed: ' + error.message); return; }
+        showToast('Account created and logged in!');
+      } else {
+        const { error } = await window.sb.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        if (error) { showToast('Login failed: ' + error.message); return; }
+        showToast('Welcome back!');
+      }
+      document.getElementById('authForm').reset();
+      closeModal('authModal');
+    }
+
+    async function handleLogout() { await window.sb.auth.signOut(); showToast('Logged out.'); switchView('marketplace'); }
+
+    async function loadListings() {
+      const { data, error } = await window.sb.from('listings').select('*').eq('sold', false).order('created_at', { ascending: false });
+      if (error) { document.getElementById('resultsCount').textContent = 'Database error: ' + error.message; return; }
+      items = data || [];
+      renderMarketplace();
+    }
+
+    async function loadContactRequests() {
+      if (!currentUser) { contactRequests = []; return; }
+      const { data, error } = await window.sb.from('contact_requests').select('*, listings(*)').order('created_at', { ascending: false });
+      if (!error && data) {
+        contactRequests = data;
+        document.getElementById('pendingAdminCount').textContent = contactRequests.filter(r => r.status === 'pending').length;
+      }
+      if (document.getElementById('adminView').classList.contains('active')) renderAdminPanel();
+      if (document.getElementById('profileView').classList.contains('active')) renderProfile();
+    }
+
+    function previewUploadedPhotos(event) {
+      selectedPhotoFiles = Array.from(event.target.files);
+      const strip = document.getElementById('photoPreviewStrip');
+      strip.innerHTML = '';
+      selectedPhotoFiles.forEach(file => { const img = document.createElement('img'); img.src = URL.createObjectURL(file); strip.appendChild(img); });
+    }
+
+    async function handleSellSubmit(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const btn = document.getElementById('publishBtn');
+      btn.disabled = true; btn.textContent = 'Uploading & Publishing...';
+      const uploadedUrls = [];
+      for (const file of selectedPhotoFiles) {
+        const cleanName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const { error: uploadErr } = await window.sb.storage.from('listing-photos').upload(cleanName, file);
+        if (!uploadErr) {
+          const { data: pubData } = window.sb.storage.from('listing-photos').getPublicUrl(cleanName);
+          uploadedUrls.push(pubData.publicUrl);
+        }
+      }
+      if (uploadedUrls.length === 0) uploadedUrls.push('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80');
+      const prof = getUserProfile();
+      const { error } = await window.sb.from('listings').insert({
+        title: document.getElementById('itemTitle').value.trim(),
+        category: document.getElementById('itemCategory').value,
+        price: Number(document.getElementById('itemPrice').value),
+        condition: document.getElementById('itemCondition').value,
+        year: document.getElementById('itemYear').value,
+        color: document.getElementById('itemColor').value.trim(),
+        description: document.getElementById('itemDesc').value.trim(),
+        seller_name: prof.name,
+        seller_contact: `${prof.contact} • ${prof.hostel} (${currentUser.email})`,
+        seller_id: currentUser.id,
+        image_urls: uploadedUrls
+      });
+      btn.disabled = false; btn.textContent = 'Publish Listing';
+      if (error) { showToast('Error: ' + error.message); return; }
+      document.getElementById('sellForm').reset();
+      document.getElementById('photoPreviewStrip').innerHTML = '';
+      selectedPhotoFiles = [];
+      closeModal('sellModal');
+      showToast('Listing published!');
+      await loadListings();
+      if (document.getElementById('profileView').classList.contains('active')) renderProfile();
+    }
+
+    function renderMarketplace() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const category = document.getElementById('categoryFilter').value;
+      const grid = document.getElementById('productGrid');
+      const filtered = items.filter(item => {
+const matchesCat = category === 'All' || item.category === category;
+        const matchesQuery = item.title.toLowerCase().includes(query) || (item.description && item.description.toLowerCase().includes(query)) || item.seller_name.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+      document.getElementById('resultsCount').textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'listing' : 'listings'}`;
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><h3>No listings found</h3><p>Click "+ Sell Item" to post the first item!</p></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(item => createProductCardHTML(item)).join('');
+    }
+
+    function createProductCardHTML(item, isOwnerManage = false) {
+      const isWished = wishlist.includes(item.id);
+      const inCart = cart.includes(item.id);
+      const imgSrc = (item.image_urls && item.image_urls.length) ? item.image_urls[0] : 'https://via.placeholder.com/400x300?text=No+Image';
+      return `<div class="card"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')"><img src="${imgSrc}" alt="${item.title}" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body"><div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">Purchased ${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">Seller: ${item.seller_name} (Contact protected 🔒)</div><div class="card-actions">${isOwnerManage ? `<button class="btn btn-danger" onclick="deleteListing('${item.id}')">Mark Sold / Remove</button>` : `<button class="btn ${inCart ? 'btn-outline' : 'btn-primary'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>`}</div></div></div>`;
+    }
+
+    function canSeeSellerContact(item) {
+      if (!currentUser) return false;
+      if (isAdmin() || item.seller_id === currentUser.id) return true;
+      return contactRequests.some(r => r.listing_id === item.id && r.buyer_id === currentUser.id && r.status === 'approved');
+    }
+    function hasPendingRequest(item) {
+      if (!currentUser) return false;
+      return contactRequests.some(r => r.listing_id === item.id && r.buyer_id === currentUser.id && r.status === 'pending');
+    }
+
+    function openDetailModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const inCart = cart.includes(item.id);
+      const isWished = wishlist.includes(item.id);
+      const images = (item.image_urls && item.image_urls.length) ? item.image_urls : ['https://via.placeholder.com/600x400?text=Campus+Item'];
+      const unlocked = canSeeSellerContact(item);
+      const pending = hasPendingRequest(item);
+      const thumbsHTML = images.length > 1 ? `<div class="detail-thumbs">${images.map((src, idx) => `<img src="${src}" class="${idx === 0 ? 'active' : ''}" onclick="swapDetailImg(this, '${src}')" />`).join('')}</div>` : '';
+      let contactHTML = unlocked
+        ? `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.7rem; border-radius:8px; color:#065f46; margin-top:0.35rem;"><strong>🔓 Approved Seller Contact:</strong> ${item.seller_contact}</div>`
+        : pending
+          ? `<div class="privacy-box">⏳ <strong>Contact Request Pending:</strong> Waiting for Admin approval to unlock ${item.seller_name}'s details.</div>`
+          : `<div class="privacy-box">🔒 <strong>Seller Contact Protected:</strong> Phone & hostel details stay hidden until Admin approves your request.<div style="margin-top:0.5rem;"><button class="btn btn-primary" style="padding:0.4rem 0.75rem; font-size:0.82rem;" onclick="requestSellerContact('${item.id}')">Request Seller Contact</button></div></div>`;
+      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem;">${item.description || ''}</p><div style="background:var(--bg); padding:0.85rem; border-radius:8px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem;"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller:</strong> ${item.seller_name}</div>${contactHTML}</div><div style="display:flex; gap:0.65rem;"><button class="btn btn-primary" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Wishlisted' : '♡ Wishlist'}</button></div>`;
+      openModal('detailModal');
+    }
+
+    function swapDetailImg(thumbEl, src) {
+      document.getElementById('detailMainImg').src = src;
+      document.querySelectorAll('.detail-thumbs img').forEach(img => img.classList.remove('active'));
+      thumbEl.classList.add('active');
+    }
+
+    async function requestSellerContact(listingId) {
+      if (!currentUser) { closeModal('detailModal'); openModal('authModal'); showToast('Please log in first.'); return; }
+      const item = items.find(i => i.id === listingId);
+      if (!item || item.seller_id === currentUser.id) { showToast('This is your own listing!'); return; }
+      if (contactRequests.find(r => r.listing_id === listingId && r.buyer_id === currentUser.id)) { showToast('Already requested.'); return; }
+      const prof = getUserProfile();
+      const { error } = await window.sb.from('contact_requests').insert({ listing_id: listingId, buyer_id: currentUser.id, buyer_name: prof.name, buyer_contact: `${prof.contact} (${prof.hostel})` });
+      if (error) { showToast('Error: ' + error.message); return; }
+      showToast('Request sent! Waiting for Admin approval.');
+      await loadContactRequests();
+      if (document.getElementById('detailModal').classList.contains('open')) openDetailModal(listingId);
+    }
+
+    function toggleWishlist(id) {
+      const idx = wishlist.indexOf(id);
+      if (idx > -1) { wishlist.splice(idx, 1); showToast('Removed from Wishlist'); }
+      else { wishlist.push(id); showToast('Saved to Wishlist ♥'); }
+      saveLocalCartWish(); renderMarketplace();
+      if (document.getElementById('profileView').classList.contains('active')) renderProfile();
+    }
+    function renderWishlistDrawer() {
+      const body = document.getElementById('wishlistBody');
+      const wishedItems = items.filter(i => wishlist.includes(i.id));
+      body.innerHTML = wishedItems.length === 0 ? `<div class="empty-state"><p>Your wishlist is empty.</p></div>` : wishedItems.map(item => `<div class="drawer-item"><img src="${item.image_urls[0]}" alt="${item.title}" /><div class="drawer-item-info"><div class="drawer-item-title">${item.title}</div><div class="drawer-item-meta">₹${Number(item.price).toLocaleString('en-IN')} • ${item.condition}</div><div style="margin-top:0.4rem; display:flex; gap:0.4rem;"><button class="btn btn-primary" style="padding:0.3rem 0.6rem; font-size:0.78rem;" onclick="moveWishToCart('${item.id}')">Move to Cart</button><button class="btn btn-outline" style="padding:0.3rem 0.6rem; font-size:0.78rem;" onclick="toggleWishlist('${item.id}'); renderWishlistDrawer()">Remove</button></div></div></div>`).join('');
+    }
+    function moveWishToCart(id) { if (!cart.includes(id)) cart.push(id); wishlist = wishlist.filter(wId => wId !== id); saveLocalCartWish(); renderWishlistDrawer(); renderMarketplace(); showToast('Moved to Cart 🛒'); }
+    function addToCart(id) { if (cart.includes(id)) { openDrawer('cartDrawer'); return; } cart.push(id); saveLocalCartWish(); renderMarketplace(); showToast('Added to Cart 🛒'); }
+    function removeFromCart(id) { cart = cart.filter(cId => cId !== id); saveLocalCartWish(); renderCartDrawer(); renderMarketplace(); }
+    function renderCartDrawer() {
+      const body = document.getElementById('cartBody');
+      const footer = document.getElementById('cartFooter');
+      const cartItems = items.filter(i => cart.includes(i.id));
+      if (cartItems.length === 0) { body.innerHTML = `<div class="empty-state"><p>Your cart is empty.</p></div>`; footer.innerHTML = ''; return; }
+      const total = cartItems.reduce((sum, item) => sum + Number(item.price), 0);
+      body.innerHTML = cartItems.map(item => `<div class="drawer-item"><img src="${item.image_urls[0]}" alt="${item.title}" /><div class="drawer-item-info"><div class="drawer-item-title">${item.title}</div><div class="drawer-item-meta">₹${Number(item.price).toLocaleString('en-IN')} • ${item.condition}</div></div><button class="btn btn-danger" style="padding:0.35rem 0.6rem;" onclick="removeFromCart('${item.id}')">&times;</button></div>`).join('');
+      footer.innerHTML = `<div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.1rem; margin-bottom:0.85rem;"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div><button class="btn btn-primary" style="width:100%;" onclick="checkoutRequestSellerContacts()">Request Seller Contact & Meetup</button>`;
+    }
+    async function checkoutRequestSellerContacts() {
+      if (!currentUser) { closeDrawer('cartDrawer'); openModal('authModal'); showToast('Please log in first.'); return; }
+      for (const item of items.filter(i => cart.includes(i.id))) { if (item.seller_id !== currentUser.id) await requestSellerContact(item.id); }
+      document.getElementById('cartBody').innerHTML = `<div style="background:#fef3c7; border:1px solid #fcd34d; padding:1rem; border-radius:10px; color:#92400e;"><h4>⏳ Meetup Request Sent to Admin!</h4><p style="font-size:0.88rem; margin-top:0.35rem;">Check <strong>Profile → My Contact Requests</strong> once approved.</p></div>`;
+      document.getElementById('cartFooter').innerHTML = ''; cart = []; saveLocalCartWish(); renderMarketplace();
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      if (view === 'profile') { document.getElementById('profileView').classList.add('active'); renderProfile(); }
+      else if (view === 'admin' && isAdmin()) { document.getElementById('adminView').classList.add('active'); renderAdminPanel(); }
+      else { document.getElementById('marketplaceView').classList.add('active'); renderMarketplace(); }
+    }
+    function renderProfile() {
+      if (!currentUser) return;
+      const prof = getUserProfile();
+      document.getElementById('profDisplayName').textContent = prof.name;
+      document.getElementById('profEmailBadge').textContent = currentUser.email;
+      document.getElementById('profDept').textContent = prof.dept;
+      document.getElementById('profHostel').textContent = prof.hostel;
+      document.getElementById('profContact').textContent = prof.contact;
+      const area = document.getElementById('profileContentArea');
+      if (currentProfileTab === 'listings') {
+        const myItems = items.filter(i => i.seller_id === currentUser.id);
+        area.innerHTML = myItems.length ? `<div class="product-grid">${myItems.map(i => createProductCardHTML(i, true)).join('')}</div>` : `<div class="empty-state"><p>You haven't listed any items yet.</p></div>`;
+      } else if (currentProfileTab === 'requests') {
+        const myReqs = contactRequests.filter(r => r.buyer_id === currentUser.id);
+        area.innerHTML = myReqs.length === 0 ? `<div class="empty-state"><p>No contact requests yet.</p></div>` : myReqs.map(req => {
+          const listing = req.listings || {}; const isApproved = req.status === 'approved';
+          return `<div class="request-card"><div><strong>${listing.title || 'Item'}</strong> — ₹${Number(listing.price || 0).toLocaleString('en-IN')}<div style="font-size:0.86rem; color:var(--text-muted);">Seller: ${listing.seller_name || 'Student'}</div>${isApproved ? `<div style="margin-top:0.4rem; color:#065f46; font-weight:600;">🔓 Approved Contact: ${listing.seller_contact}</div>` : `<div style="margin-top:0.4rem; color:#92400e; font-size:0.86rem;">🔒 Pending Admin approval.</div>`}</div><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${req.status}</span></div>`;
+        }).join('');
+      } else {
+        const wishedItems = items.filter(i => wishlist.includes(i.id));
+        area.innerHTML = wishedItems.length ? `<div class="product-grid">${wishedItems.map(i => createProductCardHTML(i, false)).join('')}</div>` : `<div class="empty-state"><p>No saved items.</p></div>`;
+      }
+    }
+    function switchProfileTab(tab) {
+      currentProfileTab = tab;
+      ['listings', 'requests', 'wishlist'].forEach(t => { document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab); });
+      renderProfile();
+    }
+    function toggleProfileEdit() {
+      const form = document.getElementById('profileEditForm'); const readView = document.getElementById('profileReadView');
+      if (form.style.display === 'block') { form.style.display = 'none'; readView.style.display = 'grid'; }
+      else {
+        const prof = getUserProfile();
+        document.getElementById('editName').value = prof.name; document.getElementById('editDept').value = prof.dept;
+        document.getElementById('editHostel').value = prof.hostel; document.getElementById('editContact').value = prof.contact;
+        readView.style.display = 'none'; form.style.display = 'block';
+      }
+    }
+    async function saveProfile(e) {
+      e.preventDefault();
+      const { error } = await window.sb.auth.updateUser({ data: { full_name: document.getElementById('editName').value.trim(), dept: document.getElementById('editDept').value.trim(), hostel: document.getElementById('editHostel').value.trim(), phone: document.getElementById('editContact').value.trim() } });
+      if (error) { showToast('Error: ' + error.message); return; }
+      const { data: { user } } = await window.sb.auth.getUser(); currentUser = user;
+      updateAuthUI(); toggleProfileEdit(); renderProfile(); showToast('Profile saved!');
+    }
+    async function deleteListing(id) {
+      const { error } = await window.sb.from('listings').update({ sold: true }).eq('id', id);
+      if (error) { showToast('Error: ' + error.message); return; }
+      showToast('Listing removed.'); await loadListings(); renderProfile();
+    }
+    function renderAdminPanel() {
+      const container = document.getElementById('adminRequestsList');
+      if (contactRequests.length === 0) { container.innerHTML = `<div class="empty-state"><p>No buyer contact requests yet.</p></div>`; return; }
+      container.innerHTML = contactRequests.map(req => {
+        const listing = req.listings || {}; const isPending = req.status === 'pending';
+        return `<div class="request-card"><div style="flex:1;"><div style="font-weight:700;">Item: ${listing.title || 'Item'} (₹${Number(listing.price || 0).toLocaleString('en-IN')})</div><div style="font-size:0.88rem; margin-top:0.3rem;"><strong>Buyer:</strong> ${req.buyer_name} — ${req.buyer_contact}</div><div style="font-size:0.88rem; color:var(--text-muted);"><strong>Seller (${isPending ? 'HIDDEN' : 'UNLOCKED'}):</strong> ${listing.seller_name} (${listing.seller_contact})</div></div><div style="display:flex; align-items:center; gap:0.65rem;"><span class="status-pill ${isPending ? 'status-pending' : 'status-approved'}">${req.status}</span>${isPending ? `<button class="btn btn-success" onclick="approveContactRequest('${req.id}')">✓ Approve & Release Contact</button>` : ''}</div></div>`;
+      }).join('');
+    }
+    async function approveContactRequest(requestId) {
+      const { error } = await window.sb.from('contact_requests').update({ status: 'approved' }).eq('id', requestId);
+      if (error) { showToast('Approval failed: ' + error.message); return; }
+      showToast('Approved! Seller contact unlocked for buyer.'); await loadContactRequests();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openDrawer(id) { if (id === 'wishlistDrawer') renderWishlistDrawer(); if (id === 'cartDrawer') renderCartDrawer(); document.getElementById(id).classList.add('open'); }
+    function closeDrawer(id) { document.getElementById(id).classList.remove('open'); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) document.getElementById(id).classList.remove('open'); }
+
+    initApp();
+   </script>
+   </body>
+   </html>
+      
