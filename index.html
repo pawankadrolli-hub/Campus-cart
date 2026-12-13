@@ -43,6 +43,7 @@
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text-main); }
     .btn-outline:hover { background: #f5f3ff; }
     .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
     .icon-btn { position: relative; background: #f5f3ff; border: 1px solid var(--border); padding: 0.52rem 0.72rem; border-radius: 10px; cursor: pointer; font-size: 1rem; color: var(--text-main); }
     .badge-count { position: absolute; top: -6px; right: -6px; background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
     .hero-banner { background: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #a855f7 100%); color: #fff; border-radius: var(--radius); padding: 1.4rem 1.65rem; margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-md); }
@@ -71,8 +72,8 @@
     .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.25rem; cursor: pointer; }
     .card-price { font-size: 1.22rem; font-weight: 800; color: var(--primary); margin-bottom: 0.4rem; }
     .card-seller { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.9rem; }
-    .card-actions { margin-top: auto; display: flex; gap: 0.5rem; }
-    .card-actions .btn { flex: 1; }
+    .card-actions { margin-top: auto; display: flex; flex-direction: column; gap: 0.45rem; }
+    .card-actions .btn { width: 100%; }
     .view-section { display: none; }
     .view-section.active { display: block; }
     .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm); margin-bottom: 1.75rem; }
@@ -214,7 +215,7 @@
       <div class="section-header">
         <div>
           <h1>🛡️ Admin Control Center</h1>
-          <p class="results-meta">Verify ₹25 listing fees and audit buyer UTR payments (+91 7829179517).</p>
+          <p class="results-meta">Verify ₹25 listing fees, audit buyer UTR payments (+91 7829179517), and delete inappropriate listings.</p>
         </div>
         <button class="btn btn-outline" onclick="switchView('marketplace')">← Back to Marketplace</button>
       </div>
@@ -223,7 +224,10 @@
       <div id="adminPendingListings" style="margin-bottom:2rem;"></div>
 
       <h3 style="margin-bottom:0.85rem; color:#5b21b6;">2. Buyer Contact Unlock Payments (UTR Audit)</h3>
-      <div id="adminRequestsList"></div>
+      <div id="adminRequestsList" style="margin-bottom:2rem;"></div>
+
+      <h3 style="margin-bottom:0.85rem; color:#5b21b6;">3. All Active Marketplace Listings (Admin Moderation)</h3>
+      <div id="adminAllListings"></div>
     </section>
   </main>
 
@@ -443,6 +447,7 @@
       profileBtn.textContent = currentUser ? `👤 ${getUserProfile().name}` : '👤 Login / Sign Up';
       adminBtn.style.display = isAdmin() ? 'inline-flex' : 'none';
       updateAdminBadge();
+      renderMarketplace();
     }
     function requireAuth(cb) { if (!currentUser) { showToast('Please log in first.'); openModal('authModal'); return; } cb(); }
     function handleProfileNavClick() { if (!currentUser) openModal('authModal'); else switchView('profile'); }
@@ -606,7 +611,10 @@
       const sellerLine = unlocked
         ? `Seller: <strong>${item.seller_name}</strong> (Unlocked 🔓)`
         : `Seller: <strong>Verified Campus Student</strong> (Name & contact locked 🔒)`;
-      return `<div class="card"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')"><img src="${imgSrc}" alt="${item.title}" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body">${pendingBadge}<div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">Purchased ${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">${sellerLine}</div><div class="card-actions">${isOwnerManage ? `<button class="btn btn-danger" onclick="deleteListing('${item.id}')">Mark Sold / Remove</button>` : `<button class="btn ${inCart ? 'btn-outline' : 'btn-primary'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>`}</div></div></div>`;
+      const adminDelBtn = (!isOwnerManage && isAdmin())
+        ? `<button class="btn btn-danger" onclick="adminDeleteListing('${item.id}')">🗑️ Admin Delete Listing</button>`
+        : '';
+      return `<div class="card"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')"><img src="${imgSrc}" alt="${item.title}" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body">${pendingBadge}<div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">Purchased ${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">${sellerLine}</div><div class="card-actions">${isOwnerManage ? `<button class="btn btn-danger" onclick="deleteListing('${item.id}')">Mark Sold / Remove</button>` : `<button class="btn ${inCart ? 'btn-outline' : 'btn-primary'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>${adminDelBtn}`}</div></div></div>`;
     }
 
     function openDetailModal(id) {
@@ -621,7 +629,10 @@
       let contactHTML = unlocked
         ? `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.8rem; border-radius:8px; color:#065f46; margin-top:0.35rem;"><strong>🔓 Seller Details Unlocked:</strong><br/><strong>Name:</strong> ${item.seller_name}<br/><strong>Contact & Hostel:</strong> ${item.seller_contact}</div>`
         : `<div class="privacy-box">🔒 <strong>Seller Identity & Contact Protected:</strong> Pay a one-time <strong>₹${UNLOCK_FEE_RS}</strong> unlock fee via UPI and enter your 12-digit UTR to reveal the seller's <strong>name, phone number & hostel</strong> immediately.<div style="margin-top:0.6rem;"><button class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem;" onclick="openUnlockPaymentModal(['${item.id}'])">🔓 Pay ₹${UNLOCK_FEE_RS} & Unlock Seller Details</button></div></div>`;
-      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem;">${item.description || ''}</p><div style="background:#f5f3ff; padding:0.85rem; border-radius:8px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid var(--border-subtle);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller Name:</strong> ${sellerDisplay}</div>${contactHTML}</div><div style="display:flex; gap:0.65rem;"><button class="btn btn-primary" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Wishlisted' : '♡ Wishlist'}</button></div>`;
+      const adminModalDelete = isAdmin()
+        ? `<div style="margin-top:0.75rem;"><button class="btn btn-danger" style="width:100%;" onclick="adminDeleteListing('${item.id}')">🗑️ Admin: Delete This Inappropriate Listing</button></div>`
+        : '';
+      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem;">${item.description || ''}</p><div style="background:#f5f3ff; padding:0.85rem; border-radius:8px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid var(--border-subtle);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller Name:</strong> ${sellerDisplay}</div>${contactHTML}</div><div style="display:flex; gap:0.65rem;"><button class="btn btn-primary" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Wishlisted' : '♡ Wishlist'}</button></div>${adminModalDelete}`;
       openModal('detailModal');
     }
 
@@ -818,6 +829,23 @@
       showToast('Listing removed.'); await loadListings(); renderProfile();
     }
 
+    async function adminDeleteListing(id) {
+      if (!isAdmin()) return;
+      if (!confirm('Delete this listing permanently from Campus Cart?')) return;
+      // Delete dependent contact_requests first to avoid foreign-key constraint errors
+      await window.sb.from('contact_requests').delete().eq('listing_id', id);
+      const { error } = await window.sb.from('listings').delete().eq('id', id);
+      if (error) { showToast('Delete failed: ' + error.message); return; }
+      wishlist = wishlist.filter(wId => wId !== id);
+      cart = cart.filter(cId => cId !== id);
+      saveLocalCartWish();
+      closeModal('detailModal');
+      showToast('Listing permanently deleted by Admin.');
+      await loadListings();
+      await loadContactRequests();
+      if (document.getElementById('profileView').classList.contains('active')) renderProfile();
+    }
+
     function renderAdminPanel() {
       const pendingContainer = document.getElementById('adminPendingListings');
       const pendingListings = items.filter(i => i.approved === false);
@@ -833,31 +861,43 @@
             </div>
             <div style="display:flex; gap:0.5rem;">
               <button class="btn btn-success" onclick="approveListingFee('${item.id}')">✓ Verify ₹25 & Publish</button>
-              <button class="btn btn-danger" onclick="rejectListingFee('${item.id}')">Reject</button>
+              <button class="btn btn-danger" onclick="adminDeleteListing('${item.id}')">🗑️ Delete</button>
             </div>
           </div>
         `).join('');
       }
 
       const container = document.getElementById('adminRequestsList');
-      if (contactRequests.length === 0) { container.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:12px; border:1px solid var(--border);"><p>No buyer contact unlock payments yet.</p></div>`; return; }
-      container.innerHTML = contactRequests.map(req => {
-        const listing = req.listings || {}; const isApproved = req.status === 'approved';
-        return `<div class="request-card"><div style="flex:1;"><div style="font-weight:700;">Item: ${listing.title || 'Item'} (₹${Number(listing.price || 0).toLocaleString('en-IN')})</div><div style="font-size:0.88rem; margin-top:0.3rem;"><strong>Buyer:</strong> ${req.buyer_name} — ${req.buyer_contact}</div><div style="font-size:0.88rem; color:#5b21b6; margin-top:0.2rem;"><strong>💳 Buyer ₹25 Payment UTR:</strong> ${req.payment_ref || 'N/A'}</div><div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;"><strong>Unlocked Seller:</strong> ${listing.seller_name} (${listing.seller_contact})</div></div><div style="display:flex; align-items:center; gap:0.65rem;"><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'Unlocked' : 'Revoked'}</span>${isApproved ? `<button class="btn btn-danger" onclick="revokeBuyerUnlock('${req.id}')">Revoke (Fake UTR)</button>` : ''}</div></div>`;
-      }).join('');
+      if (contactRequests.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:12px; border:1px solid var(--border);"><p>No buyer contact unlock payments yet.</p></div>`;
+      } else {
+        container.innerHTML = contactRequests.map(req => {
+          const listing = req.listings || {}; const isApproved = req.status === 'approved';
+          return `<div class="request-card"><div style="flex:1;"><div style="font-weight:700;">Item: ${listing.title || 'Item'} (₹${Number(listing.price || 0).toLocaleString('en-IN')})</div><div style="font-size:0.88rem; margin-top:0.3rem;"><strong>Buyer:</strong> ${req.buyer_name} — ${req.buyer_contact}</div><div style="font-size:0.88rem; color:#5b21b6; margin-top:0.2rem;"><strong>💳 Buyer ₹25 Payment UTR:</strong> ${req.payment_ref || 'N/A'}</div><div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;"><strong>Unlocked Seller:</strong> ${listing.seller_name} (${listing.seller_contact})</div></div><div style="display:flex; align-items:center; gap:0.65rem;"><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'Unlocked' : 'Revoked'}</span>${isApproved ? `<button class="btn btn-danger" onclick="revokeBuyerUnlock('${req.id}')">Revoke (Fake UTR)</button>` : ''}</div></div>`;
+        }).join('');
+      }
+
+      const allListingsContainer = document.getElementById('adminAllListings');
+      const activeListings = items.filter(i => i.approved !== false);
+      if (activeListings.length === 0) {
+        allListingsContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:12px; border:1px solid var(--border);"><p>No active listings on the marketplace.</p></div>`;
+      } else {
+        allListingsContainer.innerHTML = activeListings.map(item => `
+          <div class="request-card">
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:1.02rem;">${item.title} — ₹${Number(item.price).toLocaleString('en-IN')} (${item.category})</div>
+              <div style="font-size:0.86rem; color:var(--text-muted); margin-top:0.2rem;"><strong>Seller:</strong> ${item.seller_name} (${item.seller_contact})</div>
+            </div>
+            <button class="btn btn-danger" onclick="adminDeleteListing('${item.id}')">🗑️ Delete Listing</button>
+          </div>
+        `).join('');
+      }
     }
 
     async function approveListingFee(listingId) {
       const { error } = await window.sb.from('listings').update({ approved: true }).eq('id', listingId);
       if (error) { showToast('Approval failed: ' + error.message); return; }
       showToast('₹25 fee verified! Listing is now live on the marketplace.');
-      await loadListings();
-    }
-
-    async function rejectListingFee(listingId) {
-      const { error } = await window.sb.from('listings').delete().eq('id', listingId);
-      if (error) { showToast('Delete failed: ' + error.message); return; }
-      showToast('Listing rejected and removed.');
       await loadListings();
     }
 
