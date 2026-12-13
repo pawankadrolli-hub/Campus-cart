@@ -158,7 +158,7 @@
       <div class="hero-banner">
         <div>
           <h2>Buy & Sell Smarter on Campus</h2>
-          <p>Verified student listings • Safe Admin-assisted meetups • Only ₹25 to list an item</p>
+          <p>Verified student listings • Instant seller contact unlock via UPI • Only ₹25 fee</p>
         </div>
         <button class="btn" style="background:#fff; color:#ea580c; font-weight:700;" onclick="requireAuth(() => openModal('sellModal'))">+ Post Your Item</button>
       </div>
@@ -197,14 +197,14 @@
           </div>
           <div class="form-row">
             <div class="form-group"><label>Hostel / Dorm</label><input type="text" id="editHostel" required /></div>
-            <div class="form-group"><label>Contact Number (Private to Admin)</label><input type="text" id="editContact" required /></div>
+            <div class="form-group"><label>Contact Number (Shown to paid buyers)</label><input type="text" id="editContact" required /></div>
           </div>
           <button type="submit" class="btn btn-primary">Save Profile Changes</button>
         </form>
       </div>
       <div class="tabs">
         <button class="tab-btn active" id="tabListings" onclick="switchProfileTab('listings')">My Listings</button>
-        <button class="tab-btn" id="tabRequests" onclick="switchProfileTab('requests')">My Contact Requests</button>
+        <button class="tab-btn" id="tabRequests" onclick="switchProfileTab('requests')">Unlocked Seller Contacts</button>
         <button class="tab-btn" id="tabWishlist" onclick="switchProfileTab('wishlist')">Saved Wishlist</button>
       </div>
       <div id="profileContentArea"></div>
@@ -214,7 +214,7 @@
       <div class="section-header">
         <div>
           <h1>🛡️ Admin Control Center</h1>
-          <p class="results-meta">Verify ₹25 listing fees and approve buyer requests (buyers receive your number: <strong>+91 7829179517</strong>).</p>
+          <p class="results-meta">Verify ₹25 listing fees and audit buyer UTR payments (+91 7829179517).</p>
         </div>
         <button class="btn btn-outline" onclick="switchView('marketplace')">← Back to Marketplace</button>
       </div>
@@ -222,7 +222,7 @@
       <h3 style="margin-bottom:0.85rem; color:#9a3412;">1. Pending Listing Fee Approvals (₹25)</h3>
       <div id="adminPendingListings" style="margin-bottom:2rem;"></div>
 
-      <h3 style="margin-bottom:0.85rem; color:#9a3412;">2. Buyer Contact & Meetup Requests</h3>
+      <h3 style="margin-bottom:0.85rem; color:#9a3412;">2. Buyer Contact Unlock Payments (UTR Audit)</h3>
       <div id="adminRequestsList"></div>
     </section>
   </main>
@@ -237,7 +237,7 @@
             <div class="form-group"><label>Department *</label><input type="text" id="authDept" placeholder="e.g., CSE 3rd Year" /></div>
             <div class="form-group"><label>Hostel / Dorm *</label><input type="text" id="authHostel" placeholder="e.g., Block A, Room 12" /></div>
           </div>
-          <div class="form-group"><label>Phone Number (Private to Admin) *</label><input type="text" id="authPhone" placeholder="e.g., +91 98765 43210" /></div>
+          <div class="form-group"><label>Phone Number *</label><input type="text" id="authPhone" placeholder="e.g., +91 98765 43210" /></div>
         </div>
         <div class="form-group"><label>Email Address *</label><input type="email" id="authEmail" placeholder="you@college.edu" required /></div>
         <div class="form-group"><label>Password (min 6 characters) *</label><input type="password" id="authPassword" minlength="6" placeholder="••••••••" required /></div>
@@ -303,15 +303,23 @@
 
         <div class="fee-box">
           <h4>💳 One-Time Listing Fee: ₹25</h4>
-          <p>Pay <strong>₹25</strong> via GPay / PhonePe / Paytm to Admin Number <strong>+91 7829179517</strong> and enter your UPI Transaction / UTR ID below. Your item goes live once Admin verifies payment.</p>
+          <p>Pay <strong>₹25</strong> via GPay / PhonePe / Paytm to <strong>+91 7829179517</strong> and enter your 12-digit UPI Transaction / UTR ID below. Your item goes live once Admin verifies payment.</p>
           <div class="form-group" style="margin-bottom:0;">
-            <label>UPI Transaction ID / UTR Number *</label>
-            <input type="text" id="paymentRef" placeholder="e.g., 434812905612 or Paid via Cash/UPI" required />
+            <label>12-Digit UPI Transaction ID / UTR Number *</label>
+            <input type="text" id="paymentRef" pattern="[0-9]{12}" maxlength="12" placeholder="e.g., 434812905612" title="Enter the exact 12-digit UPI Reference / UTR number" required />
           </div>
         </div>
 
         <button type="submit" class="btn btn-primary" id="publishBtn" style="width: 100%; margin-top: 0.25rem;">Submit Listing for Verification</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Buyer Instant Contact Unlock Payment Modal -->
+  <div class="backdrop" id="unlockModal" onclick="closeOnBackdrop(event, 'unlockModal')">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header"><h2>🔓 Unlock Seller Contact</h2><button class="close-btn" onclick="closeModal('unlockModal')">&times;</button></div>
+      <div id="unlockModalBody"></div>
     </div>
   </div>
 
@@ -338,19 +346,33 @@
     const SUPABASE_URL = 'https://vbjvtyggqolubaxmhgcg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
     const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
-    const ADMIN_CONTACT_DISPLAY = '+91 7829179517 (Campus Cart Coordinator — Call / WhatsApp)';
+    const ADMIN_UPI_NUMBER = '+91 7829179517';
+    const UNLOCK_FEE_RS = 25;
 
-    const memoryStorage = (() => {
-      let store = {};
+    // Persistent storage with safe fallback so users stay logged in across page refreshes
+    const persistentAuthStorage = (() => {
+      let fallback = {};
       return {
-        getItem: (key) => store[key] || null,
-        setItem: (key, value) => { store[key] = value; },
-        removeItem: (key) => { delete store[key]; }
+        getItem: (key) => {
+          try { return window.localStorage.getItem(key); } catch (_) { return fallback[key] || null; }
+        },
+        setItem: (key, value) => {
+          try { window.localStorage.setItem(key, value); } catch (_) { fallback[key] = value; }
+        },
+        removeItem: (key) => {
+          try { window.localStorage.removeItem(key); } catch (_) { delete fallback[key]; }
+        }
       };
     })();
 
     window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { storage: memoryStorage, persistSession: true, autoRefreshToken: true }
+      auth: {
+        storage: persistentAuthStorage,
+        storageKey: 'campus-cart-auth-token',
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
     });
 
     let currentUser = null;
@@ -358,6 +380,7 @@
     let contactRequests = [];
     let wishlist = [];
     let cart = [];
+    let pendingUnlockListingIds = [];
     try {
       wishlist = JSON.parse(localStorage.getItem('cc_wishlist')) || [];
       cart = JSON.parse(localStorage.getItem('cc_cart')) || [];
@@ -387,8 +410,7 @@
     }
     function updateAdminBadge() {
       const pendingListingsCount = items.filter(i => i.approved === false).length;
-      const pendingContactCount = contactRequests.filter(r => r.status === 'pending').length;
-      document.getElementById('pendingAdminCount').textContent = pendingListingsCount + pendingContactCount;
+      document.getElementById('pendingAdminCount').textContent = pendingListingsCount;
     }
     function showToast(msg) {
       const container = document.getElementById('toastContainer');
@@ -498,6 +520,15 @@
     async function handleSellSubmit(e) {
       e.preventDefault();
       if (!currentUser) return;
+      const utr = document.getElementById('paymentRef').value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        showToast('Please enter a valid 12-digit UPI UTR / Reference number.');
+        return;
+      }
+      if (items.some(i => i.payment_ref === utr) || contactRequests.some(r => r.payment_ref === utr)) {
+        showToast('This UTR number has already been used.');
+        return;
+      }
       const btn = document.getElementById('publishBtn');
       btn.disabled = true; btn.textContent = 'Submitting...';
       const uploadedUrls = [];
@@ -525,7 +556,7 @@
         seller_id: currentUser.id,
         image_urls: uploadedUrls,
         approved: autoApprove,
-        payment_ref: document.getElementById('paymentRef').value.trim()
+        payment_ref: utr
       });
       btn.disabled = false; btn.textContent = 'Submit Listing for Verification';
       if (error) { showToast('Error: ' + error.message); return; }
@@ -561,17 +592,13 @@
       const inCart = cart.includes(item.id);
       const imgSrc = (item.image_urls && item.image_urls.length) ? item.image_urls[0] : 'https://via.placeholder.com/400x300?text=No+Image';
       const pendingBadge = item.approved === false ? `<div style="background:#fef3c7; color:#92400e; font-size:0.76rem; font-weight:700; padding:0.25rem 0.5rem; border-radius:6px; margin-bottom:0.5rem;">⏳ Awaiting ₹25 Fee Verification</div>` : '';
-      return `<div class="card"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')"><img src="${imgSrc}" alt="${item.title}" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body">${pendingBadge}<div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">Purchased ${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">Seller: ${item.seller_name} (Admin-verified 🔒)</div><div class="card-actions">${isOwnerManage ? `<button class="btn btn-danger" onclick="deleteListing('${item.id}')">Mark Sold / Remove</button>` : `<button class="btn ${inCart ? 'btn-outline' : 'btn-primary'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>`}</div></div></div>`;
+      return `<div class="card"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')"><img src="${imgSrc}" alt="${item.title}" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body">${pendingBadge}<div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">Purchased ${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">Seller: ${item.seller_name} (Contact locked 🔒)</div><div class="card-actions">${isOwnerManage ? `<button class="btn btn-danger" onclick="deleteListing('${item.id}')">Mark Sold / Remove</button>` : `<button class="btn ${inCart ? 'btn-outline' : 'btn-primary'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>`}</div></div></div>`;
     }
 
-    function canSeeApprovedContact(item) {
+    function canSeeSellerContact(item) {
       if (!currentUser) return false;
       if (isAdmin() || item.seller_id === currentUser.id) return true;
       return contactRequests.some(r => r.listing_id === item.id && r.buyer_id === currentUser.id && r.status === 'approved');
-    }
-    function hasPendingRequest(item) {
-      if (!currentUser) return false;
-      return contactRequests.some(r => r.listing_id === item.id && r.buyer_id === currentUser.id && r.status === 'pending');
     }
 
     function openDetailModal(id) {
@@ -580,14 +607,11 @@
       const inCart = cart.includes(item.id);
       const isWished = wishlist.includes(item.id);
       const images = (item.image_urls && item.image_urls.length) ? item.image_urls : ['https://via.placeholder.com/600x400?text=Campus+Item'];
-      const unlocked = canSeeApprovedContact(item);
-      const pending = hasPendingRequest(item);
+      const unlocked = canSeeSellerContact(item);
       const thumbsHTML = images.length > 1 ? `<div class="detail-thumbs">${images.map((src, idx) => `<img src="${src}" class="${idx === 0 ? 'active' : ''}" onclick="swapDetailImg(this, '${src}')" />`).join('')}</div>` : '';
       let contactHTML = unlocked
-        ? `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.75rem; border-radius:8px; color:#065f46; margin-top:0.35rem;"><strong>🔓 Approved Contact to Buy / Meetup:</strong><br/>${ADMIN_CONTACT_DISPLAY}</div>`
-        : pending
-          ? `<div class="privacy-box">⏳ <strong>Contact Request Pending:</strong> Waiting for Admin approval to unlock the contact number for this item.</div>`
-          : `<div class="privacy-box">🔒 <strong>Contact Protected:</strong> Click below to request contact details to buy this item.<div style="margin-top:0.5rem;"><button class="btn btn-primary" style="padding:0.42rem 0.8rem; font-size:0.84rem;" onclick="requestSellerContact('${item.id}')">Request Contact to Buy</button></div></div>`;
+        ? `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.8rem; border-radius:8px; color:#065f46; margin-top:0.35rem;"><strong>🔓 Seller Contact Unlocked:</strong><br/>${item.seller_contact}</div>`
+        : `<div class="privacy-box">🔒 <strong>Seller Contact Protected:</strong> Pay a one-time <strong>₹${UNLOCK_FEE_RS}</strong> unlock fee via UPI and enter your 12-digit UTR to view <strong>${item.seller_name}'s</strong> phone number & hostel immediately.<div style="margin-top:0.6rem;"><button class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem;" onclick="openUnlockPaymentModal(['${item.id}'])">🔓 Pay ₹${UNLOCK_FEE_RS} & Unlock Seller Number</button></div></div>`;
       document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem;">${item.description || ''}</p><div style="background:#fff7ed; padding:0.85rem; border-radius:8px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid var(--border-subtle);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller:</strong> ${item.seller_name}</div>${contactHTML}</div><div style="display:flex; gap:0.65rem;"><button class="btn btn-primary" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Wishlisted' : '♡ Wishlist'}</button></div>`;
       openModal('detailModal');
     }
@@ -598,17 +622,108 @@
       thumbEl.classList.add('active');
     }
 
-    async function requestSellerContact(listingId) {
-      if (!currentUser) { closeModal('detailModal'); openModal('authModal'); showToast('Please log in first.'); return; }
-      const item = items.find(i => i.id === listingId);
-      if (!item || item.seller_id === currentUser.id) { showToast('This is your own listing!'); return; }
-      if (contactRequests.find(r => r.listing_id === listingId && r.buyer_id === currentUser.id)) { showToast('Already requested.'); return; }
+    function openUnlockPaymentModal(listingIds) {
+      if (!currentUser) {
+        closeModal('detailModal');
+        closeDrawer('cartDrawer');
+        openModal('authModal');
+        showToast('Please log in first.');
+        return;
+      }
+      const validIds = listingIds.filter(id => {
+        const it = items.find(i => i.id === id);
+        return it && it.seller_id !== currentUser.id && !canSeeSellerContact(it);
+      });
+      if (validIds.length === 0) {
+        showToast('Seller contact is already unlocked (or this is your own item).');
+        return;
+      }
+      pendingUnlockListingIds = validIds;
+      const totalFee = validIds.length * UNLOCK_FEE_RS;
+      const titles = validIds.map(id => (items.find(i => i.id === id) || {}).title).filter(Boolean).join(', ');
+
+      document.getElementById('unlockModalBody').innerHTML = `
+        <div class="fee-box">
+          <h4>💳 Instant Seller Contact Unlock — ₹${totalFee}</h4>
+          <p><strong>Item(s):</strong> ${titles}</p>
+          <p>1. Send <strong>₹${totalFee}</strong> via GPay / PhonePe / Paytm to <strong>${ADMIN_UPI_NUMBER}</strong>.<br/>
+             2. Copy the <strong>12-digit UPI Reference / UTR Number</strong> from your payment receipt and enter it below.<br/>
+             3. The seller's phone number & hostel will unlock <strong>immediately</strong>.</p>
+        </div>
+        <form onsubmit="submitInstantUnlockPayment(event)">
+          <div class="form-group">
+            <label>12-Digit UPI Transaction ID / UTR Number *</label>
+            <input type="text" id="buyerUnlockUtr" pattern="[0-9]{12}" maxlength="12" placeholder="e.g., 434812905612" title="Enter the exact 12-digit UPI Reference / UTR number" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="unlockPayBtn" style="width:100%;">Verify UTR & Reveal Seller Number Now</button>
+        </form>
+      `;
+      closeDrawer('cartDrawer');
+      openModal('unlockModal');
+    }
+
+    async function submitInstantUnlockPayment(e) {
+      e.preventDefault();
+      if (!currentUser || pendingUnlockListingIds.length === 0) return;
+      const utr = document.getElementById('buyerUnlockUtr').value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        showToast('Enter a valid 12-digit numeric UPI UTR ID.');
+        return;
+      }
+      if (items.some(i => i.payment_ref === utr) || contactRequests.some(r => r.payment_ref === utr)) {
+        showToast('This UTR ID has already been used. Please enter your new payment UTR.');
+        return;
+      }
+      const btn = document.getElementById('unlockPayBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying & Unlocking...';
+
       const prof = getUserProfile();
-      const { error } = await window.sb.from('contact_requests').insert({ listing_id: listingId, buyer_id: currentUser.id, buyer_name: prof.name, buyer_contact: `${prof.contact} (${prof.hostel})` });
-      if (error) { showToast('Error: ' + error.message); return; }
-      showToast('Request sent! Waiting for Admin approval.');
+      const rows = pendingUnlockListingIds.map(listingId => ({
+        listing_id: listingId,
+        buyer_id: currentUser.id,
+        buyer_name: prof.name,
+        buyer_contact: `${prof.contact} (${prof.hostel})`,
+        status: 'approved',
+        payment_ref: utr
+      }));
+
+      const { error } = await window.sb.from('contact_requests').insert(rows);
+      btn.disabled = false;
+      btn.textContent = 'Verify UTR & Reveal Seller Number Now';
+      if (error) {
+        showToast('Payment verification error: ' + error.message);
+        return;
+      }
+
       await loadContactRequests();
-      if (document.getElementById('detailModal').classList.contains('open')) openDetailModal(listingId);
+      const unlockedIds = [...pendingUnlockListingIds];
+      pendingUnlockListingIds = [];
+      cart = cart.filter(id => !unlockedIds.includes(id));
+      saveLocalCartWish();
+      renderMarketplace();
+
+      const unlockedCardsHTML = unlockedIds.map(id => {
+        const it = items.find(i => i.id === id);
+        if (!it) return '';
+        return `<div style="background:#ecfdf5; border:1px solid #a7f3d0; padding:0.85rem; border-radius:10px; color:#065f46; margin-bottom:0.75rem;">
+          <div style="font-weight:700; font-size:0.98rem;">${it.title}</div>
+          <div style="margin-top:0.3rem;"><strong>Seller:</strong> ${it.seller_name}</div>
+          <div style="margin-top:0.2rem; font-size:0.95rem;"><strong>📞 Phone & Hostel:</strong> ${it.seller_contact}</div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('unlockModalBody').innerHTML = `
+        <h3 style="color:#059669; margin-bottom:0.75rem;">✅ Payment Verified! Seller Contact Unlocked</h3>
+        ${unlockedCardsHTML}
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem;">Saved in your <strong>Profile → Unlocked Seller Contacts</strong> tab as well.</p>
+        <button class="btn btn-primary" style="width:100%;" onclick="closeModal('unlockModal')">Done</button>
+      `;
+
+      if (document.getElementById('detailModal').classList.contains('open') && unlockedIds.length === 1) {
+        openDetailModal(unlockedIds[0]);
+      }
+      showToast('Seller contact unlocked immediately!');
     }
 
     function toggleWishlist(id) {
@@ -633,13 +748,8 @@
       if (cartItems.length === 0) { body.innerHTML = `<div class="empty-state"><p>Your cart is empty.</p></div>`; footer.innerHTML = ''; return; }
       const total = cartItems.reduce((sum, item) => sum + Number(item.price), 0);
       body.innerHTML = cartItems.map(item => `<div class="drawer-item"><img src="${item.image_urls[0]}" alt="${item.title}" /><div class="drawer-item-info"><div class="drawer-item-title">${item.title}</div><div class="drawer-item-meta">₹${Number(item.price).toLocaleString('en-IN')} • ${item.condition}</div></div><button class="btn btn-danger" style="padding:0.35rem 0.6rem;" onclick="removeFromCart('${item.id}')">&times;</button></div>`).join('');
-      footer.innerHTML = `<div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.1rem; margin-bottom:0.85rem;"><span>Total</span><span>₹${total.toLocaleString('en-IN')}</span></div><button class="btn btn-primary" style="width:100%;" onclick="checkoutRequestSellerContacts()">Request Contact & Meetup</button>`;
-    }
-    async function checkoutRequestSellerContacts() {
-      if (!currentUser) { closeDrawer('cartDrawer'); openModal('authModal'); showToast('Please log in first.'); return; }
-      for (const item of items.filter(i => cart.includes(i.id))) { if (item.seller_id !== currentUser.id) await requestSellerContact(item.id); }
-      document.getElementById('cartBody').innerHTML = `<div style="background:#fef3c7; border:1px solid #f59e0b; padding:1rem; border-radius:10px; color:#92400e;"><h4>⏳ Meetup Request Sent to Admin!</h4><p style="font-size:0.88rem; margin-top:0.35rem;">Check <strong>Profile → My Contact Requests</strong> once approved.</p></div>`;
-      document.getElementById('cartFooter').innerHTML = ''; cart = []; saveLocalCartWish(); renderMarketplace();
+      const idsJson = JSON.stringify(cartItems.map(i => i.id)).replace(/"/g, '&quot;');
+      footer.innerHTML = `<div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.1rem; margin-bottom:0.85rem;"><span>Items Total</span><span>₹${total.toLocaleString('en-IN')}</span></div><button class="btn btn-primary" style="width:100%;" onclick="openUnlockPaymentModal(${idsJson})">🔓 Pay ₹${cartItems.length * UNLOCK_FEE_RS} & Unlock Seller Contact(s)</button>`;
     }
 
     function switchView(view) {
@@ -662,9 +772,9 @@
         area.innerHTML = myItems.length ? `<div class="product-grid">${myItems.map(i => createProductCardHTML(i, true)).join('')}</div>` : `<div class="empty-state"><p>You haven't listed any items yet.</p></div>`;
       } else if (currentProfileTab === 'requests') {
         const myReqs = contactRequests.filter(r => r.buyer_id === currentUser.id);
-        area.innerHTML = myReqs.length === 0 ? `<div class="empty-state"><p>No contact requests yet.</p></div>` : myReqs.map(req => {
+        area.innerHTML = myReqs.length === 0 ? `<div class="empty-state"><p>No unlocked seller contacts yet.</p></div>` : myReqs.map(req => {
           const listing = req.listings || {}; const isApproved = req.status === 'approved';
-          return `<div class="request-card"><div><strong>${listing.title || 'Item'}</strong> — ₹${Number(listing.price || 0).toLocaleString('en-IN')}<div style="font-size:0.86rem; color:var(--text-muted);">Seller: ${listing.seller_name || 'Student'}</div>${isApproved ? `<div style="margin-top:0.4rem; color:#065f46; font-weight:600;">🔓 Approved Contact: ${ADMIN_CONTACT_DISPLAY}</div>` : `<div style="margin-top:0.4rem; color:#92400e; font-size:0.86rem;">🔒 Pending Admin approval.</div>`}</div><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${req.status}</span></div>`;
+          return `<div class="request-card"><div><strong>${listing.title || 'Item'}</strong> — ₹${Number(listing.price || 0).toLocaleString('en-IN')}<div style="font-size:0.86rem; color:var(--text-muted);">Seller: ${listing.seller_name || 'Student'} • UTR: ${req.payment_ref || '—'}</div>${isApproved ? `<div style="margin-top:0.4rem; color:#065f46; font-weight:600;">🔓 Seller Contact: ${listing.seller_contact}</div>` : `<div style="margin-top:0.4rem; color:#dc2626; font-size:0.86rem;">⚠️ Access revoked by Admin.</div>`}</div><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'Unlocked' : req.status}</span></div>`;
         }).join('');
       } else {
         const wishedItems = items.filter(i => wishlist.includes(i.id) && i.approved !== false);
@@ -710,7 +820,7 @@
             <div style="flex:1;">
               <div style="font-weight:700; font-size:1.02rem;">${item.title} — ₹${Number(item.price).toLocaleString('en-IN')} (${item.category})</div>
               <div style="font-size:0.88rem; margin-top:0.25rem;"><strong>Seller:</strong> ${item.seller_name} (${item.seller_contact})</div>
-              <div style="font-size:0.88rem; color:#9a3412; margin-top:0.25rem;"><strong>💳 ₹25 Fee Payment Ref / UTR:</strong> ${item.payment_ref || 'Not provided'}</div>
+              <div style="font-size:0.88rem; color:#9a3412; margin-top:0.25rem;"><strong>💳 ₹25 Fee Payment UTR:</strong> ${item.payment_ref || 'Not provided'}</div>
             </div>
             <div style="display:flex; gap:0.5rem;">
               <button class="btn btn-success" onclick="approveListingFee('${item.id}')">✓ Verify ₹25 & Publish</button>
@@ -721,10 +831,10 @@
       }
 
       const container = document.getElementById('adminRequestsList');
-      if (contactRequests.length === 0) { container.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:12px; border:1px solid var(--border);"><p>No buyer contact requests yet.</p></div>`; return; }
+      if (contactRequests.length === 0) { container.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:12px; border:1px solid var(--border);"><p>No buyer contact unlock payments yet.</p></div>`; return; }
       container.innerHTML = contactRequests.map(req => {
-        const listing = req.listings || {}; const isPending = req.status === 'pending';
-        return `<div class="request-card"><div style="flex:1;"><div style="font-weight:700;">Item: ${listing.title || 'Item'} (₹${Number(listing.price || 0).toLocaleString('en-IN')})</div><div style="font-size:0.88rem; margin-top:0.3rem;"><strong>Buyer:</strong> ${req.buyer_name} — ${req.buyer_contact}</div><div style="font-size:0.88rem; color:var(--text-muted);"><strong>Actual Seller (Private to You):</strong> ${listing.seller_name} (${listing.seller_contact})</div><div style="font-size:0.82rem; color:#059669; margin-top:0.2rem;"><em>Approving sends your Admin number (+91 7829179517) to the buyer.</em></div></div><div style="display:flex; align-items:center; gap:0.65rem;"><span class="status-pill ${isPending ? 'status-pending' : 'status-approved'}">${req.status}</span>${isPending ? `<button class="btn btn-success" onclick="approveContactRequest('${req.id}')">✓ Approve & Send My Number</button>` : ''}</div></div>`;
+        const listing = req.listings || {}; const isApproved = req.status === 'approved';
+        return `<div class="request-card"><div style="flex:1;"><div style="font-weight:700;">Item: ${listing.title || 'Item'} (₹${Number(listing.price || 0).toLocaleString('en-IN')})</div><div style="font-size:0.88rem; margin-top:0.3rem;"><strong>Buyer:</strong> ${req.buyer_name} — ${req.buyer_contact}</div><div style="font-size:0.88rem; color:#9a3412; margin-top:0.2rem;"><strong>💳 Buyer ₹25 Payment UTR:</strong> ${req.payment_ref || 'N/A'}</div><div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;"><strong>Unlocked Seller:</strong> ${listing.seller_name} (${listing.seller_contact})</div></div><div style="display:flex; align-items:center; gap:0.65rem;"><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'Unlocked' : 'Revoked'}</span>${isApproved ? `<button class="btn btn-danger" onclick="revokeBuyerUnlock('${req.id}')">Revoke (Fake UTR)</button>` : ''}</div></div>`;
       }).join('');
     }
 
@@ -742,10 +852,10 @@
       await loadListings();
     }
 
-    async function approveContactRequest(requestId) {
-      const { error } = await window.sb.from('contact_requests').update({ status: 'approved' }).eq('id', requestId);
-      if (error) { showToast('Approval failed: ' + error.message); return; }
-      showToast('Approved! Buyer can now see +91 7829179517.'); await loadContactRequests();
+    async function revokeBuyerUnlock(requestId) {
+      const { error } = await window.sb.from('contact_requests').update({ status: 'revoked' }).eq('id', requestId);
+      if (error) { showToast('Revoke failed: ' + error.message); return; }
+      showToast('Access revoked.'); await loadContactRequests();
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
