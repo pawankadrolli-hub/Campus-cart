@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Campus Cart — Student Peer-to-Peer Marketplace</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -1024,7 +1025,6 @@
     }
     function getConditionClass(cond) { return 'cond-' + cond.toLowerCase().replace(/\s+/g, '-'); }
 
-    // Compress uploaded phone photos to ~200KB JPEG before uploading to Supabase
     async function compressImageFile(file) {
       return new Promise((resolve) => {
         if (!file.type.startsWith('image/')) { resolve(file); return; }
@@ -1360,7 +1360,6 @@
     async function redeemFreeCreditUnlock(creditRowId, listingId) {
       if (!currentUser) return;
       const prof = getUserProfile();
-      // Consume the credit flag on the older request
       const { error: updateErr } = await window.sb
         .from('contact_requests')
         .update({ credit_granted: false, credit_requested: false })
@@ -1704,6 +1703,10 @@
     function openDrawer(id) { if (id === 'wishlistDrawer') renderWishlistDrawer(); if (id === 'cartDrawer') renderCartDrawer(); document.getElementById(id).classList.add('open'); }
     function closeDrawer(id) { document.getElementById(id).classList.remove('open'); }
     function closeOnBackdrop(e, id) { if (e.target.id === id) document.getElementById(id).classList.remove('open'); }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     initApp();
   </script>
