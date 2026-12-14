@@ -980,11 +980,12 @@
     }
 
     function extractWhatsAppUrl(contactStr, itemTitle) {
-      const digits = (contactStr || '').replace(/\D/g, '');
-      const match = digits.match(/(\d{10})$/);
+      const str = String(contactStr || '').replace(/(\d)[\s-]+(\d)/g, '$1$2');
+      const match = str.match(/(?:\+?91)?([6-9]\d{9})(?!\d)/);
       if (!match) return null;
+      const phone10 = match[1];
       const msg = `Hi! I unlocked your listing "${itemTitle}" on Campus Cart. Is it still available to meet on campus?`;
-      return `https://wa.me/91${match[1]}?text=${encodeURIComponent(msg)}`;
+      return `https://wa.me/91${phone10}?text=${encodeURIComponent(msg)}`;
     }
 
     function getAvailableFreeCredits() {
