@@ -875,12 +875,12 @@
 
         <div class="fee-box">
           <h4>💳 One-Time Listing Fee: ₹25</h4>
-          <p>Scan the QR or tap below to pay <strong>₹25</strong> via GPay / PhonePe / Paytm to <strong>+91 7829179517</strong>, then enter your 12-digit UPI UTR ID.</p>
+          <p>Scan the QR or tap below to pay <strong>₹25</strong> to <strong>7829179517@ybl</strong> (enter <strong>25</strong> in your UPI app), then paste your 12-digit UTR ID below.</p>
           <div class="upi-pay-panel">
             <img class="upi-qr-img" id="sellUpiQr" alt="UPI QR ₹25" />
             <div class="upi-pay-actions">
               <a class="btn btn-primary" id="sellUpiLink" href="#">⚡ Open UPI App to Pay ₹25</a>
-              <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: 7829179517@upi</button>
+              <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: 7829179517@ybl</button>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
@@ -924,7 +924,7 @@
     const SUPABASE_URL = 'https://vbjvtyggqolubaxmhgcg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
     const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
-    const ADMIN_UPI_ID = '7829179517@upi';
+    const ADMIN_UPI_ID = '7829179517@ybl';
     const ADMIN_UPI_NUMBER = '+91 7829179517';
     const UNLOCK_FEE_RS = 25;
 
@@ -969,7 +969,7 @@
     let isSignUpMode = false;
 
     function buildUpiUri(amount, note) {
-      return `upi://pay?pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('Campus Cart')}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+      return `upi://pay?pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('Pavan Kadrolli')}&cu=INR`;
     }
     function buildUpiQrUrl(amount, note) {
       return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(buildUpiUri(amount, note))}`;
@@ -1336,8 +1336,8 @@
         <div class="fee-box">
           <h4>💳 Instant Seller Details Unlock — ₹${totalFee}</h4>
           <p><strong>Item(s):</strong> ${titles}</p>
-          <p>1. Scan QR or tap <strong>Open UPI App</strong> to pay <strong>₹${totalFee}</strong> to <strong>${ADMIN_UPI_NUMBER}</strong>.<br/>
-             2. Enter your <strong>12-digit UPI UTR Number</strong> below to reveal the seller's <strong>name, WhatsApp & hostel</strong> immediately.</p>
+          <p>1. Scan QR or tap <strong>Open UPI App</strong> to pay <strong>₹${totalFee}</strong> to <strong>${ADMIN_UPI_ID}</strong> (enter <strong>${totalFee}</strong> in your UPI app).<br/>
+             2. Paste your <strong>12-digit UPI UTR Number</strong> below to reveal the seller's <strong>name, WhatsApp & hostel</strong> immediately.</p>
           <div class="upi-pay-panel">
             <img class="upi-qr-img" src="${buildUpiQrUrl(totalFee, 'Campus Cart Unlock')}" alt="UPI QR ₹${totalFee}" />
             <div class="upi-pay-actions">
