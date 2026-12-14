@@ -23,6 +23,7 @@
       --text-muted: #52525b;
       --danger: #dc2626;
       --success: #059669;
+      --whatsapp: #16a34a;
       --shadow-sm: 0 2px 10px rgba(9, 9, 11, 0.06);
       --shadow-md: 0 12px 28px rgba(124, 58, 237, 0.14), 0 4px 10px rgba(9, 9, 11, 0.08);
       --shadow-lg: 0 24px 48px -8px rgba(9, 9, 11, 0.32);
@@ -46,7 +47,6 @@
       overflow-x: hidden;
     }
 
-    /* Keyframe Animations */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(18px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -68,7 +68,6 @@
       50% { box-shadow: 0 0 0 6px rgba(167, 139, 250, 0); }
     }
 
-    /* Header — Obsidian Black + Light Lavender */
     header {
       background: rgba(9, 9, 11, 0.96);
       backdrop-filter: blur(12px);
@@ -88,7 +87,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.85rem;
+      gap: 0.75rem;
     }
 
     .brand {
@@ -117,15 +116,15 @@
     .search-filter-group {
       display: flex;
       flex: 1;
-      max-width: 500px;
-      gap: 0.5rem;
+      max-width: 580px;
+      gap: 0.45rem;
     }
     .search-filter-group input,
     .search-filter-group select {
-      padding: 0.62rem 0.9rem;
+      padding: 0.6rem 0.8rem;
       border: 1px solid rgba(196, 181, 253, 0.28);
       border-radius: 11px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: var(--black-soft);
       color: #f5f3ff;
       outline: none;
@@ -143,23 +142,23 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
     }
 
-    /* Buttons */
     .btn {
-      padding: 0.6rem 1.05rem;
+      padding: 0.58rem 1rem;
       border-radius: 11px;
       border: none;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
       min-height: 40px;
+      text-decoration: none;
       transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring), background 0.2s ease;
     }
     .btn:active:not(:disabled) { transform: scale(0.96); }
@@ -186,6 +185,13 @@
       transform: translateY(-2px);
       box-shadow: 0 6px 16px rgba(9, 9, 11, 0.22);
     }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+    .btn-whatsapp:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
     .btn-success { background: var(--success); color: #fff; }
     .btn-success:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
@@ -252,7 +258,19 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
 
-    /* Hero Banner — Deep Black with Light Lavender Accents */
+    .credit-pill {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
     .hero-banner {
       background: linear-gradient(135deg, #09090b 0%, #1e1b2e 60%, #2e244d 100%);
       color: #faf5ff;
@@ -291,7 +309,6 @@
     .section-header h1 { font-size: 1.45rem; font-weight: 800; color: var(--black); letter-spacing: -0.02em; }
     .results-meta { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
 
-    /* Product Grid & Animated Cards */
     .product-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -315,6 +332,7 @@
       box-shadow: var(--shadow-md);
       border-color: var(--black);
     }
+    .card.is-sold { opacity: 0.85; }
 
     .card-img-wrap {
       position: relative;
@@ -330,6 +348,21 @@
       transition: transform 0.45s var(--ease-spring);
     }
     .card:hover .card-img-wrap img { transform: scale(1.06); }
+
+    .sold-ribbon {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--black);
+      color: #fca5a5;
+      border: 1px solid #f87171;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      letter-spacing: 0.06em;
+      z-index: 2;
+    }
 
     .wishlist-toggle {
       position: absolute;
@@ -347,6 +380,7 @@
       font-size: 1.1rem;
       cursor: pointer;
       transition: transform 0.22s var(--ease-spring), background 0.2s ease;
+      z-index: 2;
     }
     .wishlist-toggle:hover { transform: scale(1.12); background: var(--black); }
     .wishlist-toggle.active { color: #f43f5e; background: #fff; border-color: #fecdd3; }
@@ -369,7 +403,6 @@
     .view-section { display: none; }
     .view-section.active { display: block; animation: fadeSlideUp 0.35s var(--ease-spring) both; }
 
-    /* Profile & Admin Cards */
     .profile-card {
       background: var(--surface);
       border: 1.5px solid var(--lavender-mid);
@@ -413,10 +446,46 @@
       padding: 1rem;
       margin-bottom: 1rem;
     }
-    .fee-box h4 { color: var(--black); font-size: 0.96rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .fee-box h4 { color: var(--black); font-size: 0.96rem; font-weight: 800; margin-bottom: 0.35rem; }
     .fee-box p { font-size: 0.85rem; color: #27272a; margin-bottom: 0.65rem; }
 
-    /* Modals & Drawers */
+    .upi-pay-panel {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      background: #fff;
+      border: 1.5px solid var(--lavender-mid);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .upi-qr-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 8px;
+      border: 1px solid var(--lavender-mid);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .upi-pay-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+      min-width: 175px;
+    }
+
+    .meetup-tip {
+      background: #f5f3ff;
+      border: 1px solid var(--lavender-mid);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8rem;
+      color: #4c1d95;
+      margin-top: 0.55rem;
+    }
+
     .backdrop {
       position: fixed;
       inset: 0;
@@ -504,7 +573,6 @@
     .drawer-item-title { font-weight: 700; font-size: 0.95rem; color: var(--black); }
     .drawer-item-meta { font-size: 0.82rem; color: var(--text-muted); }
 
-    /* Forms */
     .form-group { margin-bottom: 0.95rem; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--black); margin-bottom: 0.35rem; }
     .form-group input,
@@ -573,16 +641,17 @@
       animation: toastIn 0.3s var(--ease-spring) both;
     }
 
-    /* Mobile & Phone Optimization */
     @media (max-width: 768px) {
       .nav-container { padding: 0.75rem 0.95rem; gap: 0.65rem; }
       .brand { font-size: 1.2rem; }
-      .search-filter-group { order: 3; max-width: 100%; width: 100%; }
+      .search-filter-group { order: 3; max-width: 100%; width: 100%; flex-wrap: wrap; }
+      .search-filter-group input { width: 100%; flex: 1 1 100%; }
+      .search-filter-group select { flex: 1; }
       .search-filter-group input,
       .search-filter-group select,
       .form-group input,
       .form-group select,
-      .form-group textarea { font-size: 16px; } /* Prevents mobile auto-zoom */
+      .form-group textarea { font-size: 16px; }
       .nav-actions { gap: 0.4rem; }
       .nav-actions .btn { padding: 0.5rem 0.78rem; font-size: 0.82rem; }
       main { padding: 1rem 0.85rem 4.5rem; }
@@ -630,6 +699,11 @@
           <option value="Transport">Transport</option>
           <option value="Other">Other</option>
         </select>
+        <select id="sortFilter" onchange="renderMarketplace()">
+          <option value="newest">Newest First</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+        </select>
       </div>
       <div class="nav-actions">
         <button class="btn btn-primary" onclick="requireAuth(() => openModal('sellModal'))">+ Sell (₹25)</button>
@@ -648,7 +722,7 @@
       <div class="hero-banner">
         <div>
           <h2>Buy & Sell Smarter on Campus</h2>
-          <p>Verified student listings • Instant seller identity & contact unlock via UPI • Only ₹25 fee</p>
+          <p>Verified student listings • 1-tap UPI & WhatsApp connect • Free re-unlock protection if a deal falls through</p>
         </div>
         <button class="btn btn-primary" onclick="requireAuth(() => openModal('sellModal'))">+ Post Your Item</button>
       </div>
@@ -662,7 +736,8 @@
     <section id="profileView" class="view-section">
       <div class="section-header">
         <h1>Student Profile</h1>
-        <div style="display:flex; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <span class="credit-pill" id="profileCreditBadge" style="display:none;">🎁 0 Free Unlock Credits</span>
           <button class="btn btn-outline" onclick="switchView('marketplace')">← Marketplace</button>
           <button class="btn btn-danger" onclick="handleLogout()">Log Out</button>
         </div>
@@ -687,7 +762,7 @@
           </div>
           <div class="form-row">
             <div class="form-group"><label>Hostel / Dorm</label><input type="text" id="editHostel" required /></div>
-            <div class="form-group"><label>Contact Number (Shown to paid buyers)</label><input type="text" id="editContact" required /></div>
+            <div class="form-group"><label>Contact Number (WhatsApp preferred)</label><input type="text" id="editContact" required /></div>
           </div>
           <button type="submit" class="btn btn-dark">Save Profile Changes</button>
         </form>
@@ -704,7 +779,7 @@
       <div class="section-header">
         <div>
           <h1>🛡️ Admin Control Center</h1>
-          <p class="results-meta">Verify ₹25 listing fees, audit buyer UTR payments (+91 7829179517), and moderate listings.</p>
+          <p class="results-meta">Verify ₹25 listing fees, grant No-Deal unlock credits, audit UTRs, and moderate listings.</p>
         </div>
         <button class="btn btn-outline" onclick="switchView('marketplace')">← Back to Marketplace</button>
       </div>
@@ -712,10 +787,13 @@
       <h3 style="margin-bottom:0.85rem; color:var(--black);">1. Pending Listing Fee Approvals (₹25)</h3>
       <div id="adminPendingListings" style="margin-bottom:2rem;"></div>
 
-      <h3 style="margin-bottom:0.85rem; color:var(--black);">2. Buyer Contact Unlock Payments (UTR Audit)</h3>
+      <h3 style="margin-bottom:0.85rem; color:var(--black);">2. No-Deal Unlock Credit Requests (Buyer Retention)</h3>
+      <div id="adminCreditRequests" style="margin-bottom:2rem;"></div>
+
+      <h3 style="margin-bottom:0.85rem; color:var(--black);">3. Buyer Contact Unlock Payments (UTR Audit)</h3>
       <div id="adminRequestsList" style="margin-bottom:2rem;"></div>
 
-      <h3 style="margin-bottom:0.85rem; color:var(--black);">3. All Active Marketplace Listings (Admin Moderation)</h3>
+      <h3 style="margin-bottom:0.85rem; color:var(--black);">4. All Marketplace Listings (Admin Moderation)</h3>
       <div id="adminAllListings"></div>
     </section>
   </main>
@@ -730,7 +808,7 @@
             <div class="form-group"><label>Department *</label><input type="text" id="authDept" placeholder="e.g., CSE 3rd Year" /></div>
             <div class="form-group"><label>Hostel / Dorm *</label><input type="text" id="authHostel" placeholder="e.g., Block A, Room 12" /></div>
           </div>
-          <div class="form-group"><label>Phone Number *</label><input type="text" id="authPhone" placeholder="e.g., +91 98765 43210" /></div>
+          <div class="form-group"><label>WhatsApp / Phone Number *</label><input type="text" id="authPhone" placeholder="e.g., +91 98765 43210" /></div>
         </div>
         <div class="form-group"><label>Email Address *</label><input type="email" id="authEmail" placeholder="you@college.edu" required /></div>
         <div class="form-group"><label>Password (min 6 characters) *</label><input type="password" id="authPassword" minlength="6" placeholder="••••••••" required /></div>
@@ -789,14 +867,21 @@
         <div class="form-group"><label>Color *</label><input type="text" id="itemColor" placeholder="e.g., Matte Black, Silver, Blue" required /></div>
         <div class="form-group"><label>Description *</label><textarea id="itemDesc" rows="3" placeholder="Mention working condition or included accessories..." required></textarea></div>
         <div class="form-group">
-          <label>Upload Photos (Multiple allowed)</label>
+          <label>Upload Photos (Auto-compressed for fast loading)</label>
           <input type="file" id="itemPhotos" accept="image/*" multiple onchange="previewUploadedPhotos(event)" />
           <div class="preview-strip" id="photoPreviewStrip"></div>
         </div>
 
         <div class="fee-box">
           <h4>💳 One-Time Listing Fee: ₹25</h4>
-          <p>Pay <strong>₹25</strong> via GPay / PhonePe / Paytm to <strong>+91 7829179517</strong> and enter your 12-digit UPI Transaction / UTR ID below. Your item goes live once Admin verifies payment.</p>
+          <p>Scan the QR or tap below to pay <strong>₹25</strong> via GPay / PhonePe / Paytm to <strong>+91 7829179517</strong>, then enter your 12-digit UPI UTR ID.</p>
+          <div class="upi-pay-panel">
+            <img class="upi-qr-img" id="sellUpiQr" alt="UPI QR ₹25" />
+            <div class="upi-pay-actions">
+              <a class="btn btn-primary" id="sellUpiLink" href="#">⚡ Open UPI App to Pay ₹25</a>
+              <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: 7829179517@upi</button>
+            </div>
+          </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>12-Digit UPI Transaction ID / UTR Number *</label>
             <input type="text" id="paymentRef" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" placeholder="e.g., 434812905612" title="Enter the exact 12-digit UPI Reference / UTR number" required />
@@ -809,7 +894,7 @@
   </div>
 
   <div class="backdrop" id="unlockModal" onclick="closeOnBackdrop(event, 'unlockModal')">
-    <div class="modal" style="max-width: 460px;">
+    <div class="modal" style="max-width: 470px;">
       <div class="modal-header"><h2>🔓 Unlock Seller Details</h2><button class="close-btn" onclick="closeModal('unlockModal')">&times;</button></div>
       <div id="unlockModalBody"></div>
     </div>
@@ -838,6 +923,7 @@
     const SUPABASE_URL = 'https://vbjvtyggqolubaxmhgcg.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
     const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
+    const ADMIN_UPI_ID = '7829179517@upi';
     const ADMIN_UPI_NUMBER = '+91 7829179517';
     const UNLOCK_FEE_RS = 25;
 
@@ -881,6 +967,30 @@
     let currentProfileTab = 'listings';
     let isSignUpMode = false;
 
+    function buildUpiUri(amount, note) {
+      return `upi://pay?pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('Campus Cart')}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
+    }
+    function buildUpiQrUrl(amount, note) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(buildUpiUri(amount, note))}`;
+    }
+    function copyUpiId() {
+      navigator.clipboard?.writeText(ADMIN_UPI_ID);
+      showToast(`Copied UPI ID: ${ADMIN_UPI_ID}`);
+    }
+
+    function extractWhatsAppUrl(contactStr, itemTitle) {
+      const digits = (contactStr || '').replace(/\D/g, '');
+      const match = digits.match(/(\d{10})$/);
+      if (!match) return null;
+      const msg = `Hi! I unlocked your listing "${itemTitle}" on Campus Cart. Is it still available to meet on campus?`;
+      return `https://wa.me/91${match[1]}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function getAvailableFreeCredits() {
+      if (!currentUser) return [];
+      return contactRequests.filter(r => r.buyer_id === currentUser.id && r.credit_granted === true);
+    }
+
     function isAdmin() { return currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
     function getUserProfile() {
       const meta = (currentUser && currentUser.user_metadata) || {};
@@ -901,7 +1011,8 @@
     }
     function updateAdminBadge() {
       const pendingListingsCount = items.filter(i => i.approved === false).length;
-      document.getElementById('pendingAdminCount').textContent = pendingListingsCount;
+      const pendingCreditsCount = contactRequests.filter(r => r.credit_requested === true && r.credit_granted !== true).length;
+      document.getElementById('pendingAdminCount').textContent = pendingListingsCount + pendingCreditsCount;
     }
     function showToast(msg) {
       const container = document.getElementById('toastContainer');
@@ -909,11 +1020,43 @@
       toast.className = 'toast';
       toast.textContent = msg;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3600);
+      setTimeout(() => toast.remove(), 3800);
     }
     function getConditionClass(cond) { return 'cond-' + cond.toLowerCase().replace(/\s+/g, '-'); }
 
+    // Compress uploaded phone photos to ~200KB JPEG before uploading to Supabase
+    async function compressImageFile(file) {
+      return new Promise((resolve) => {
+        if (!file.type.startsWith('image/')) { resolve(file); return; }
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const maxDim = 1080;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+            else { width = Math.round((width * maxDim) / height); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => {
+            if (!blob) { resolve(file); return; }
+            resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.78);
+        };
+        img.onerror = () => resolve(file);
+        img.src = url;
+      });
+    }
+
     async function initApp() {
+      document.getElementById('sellUpiQr').src = buildUpiQrUrl(25, 'Campus Cart Listing Fee');
+      document.getElementById('sellUpiLink').href = buildUpiUri(25, 'Campus Cart Listing Fee');
+
       try {
         const { data: { session } } = await window.sb.auth.getSession();
         currentUser = session ? session.user : null;
@@ -983,7 +1126,7 @@
     async function handleLogout() { await window.sb.auth.signOut(); showToast('Logged out.'); switchView('marketplace'); }
 
     async function loadListings() {
-      const { data, error } = await window.sb.from('listings').select('*').eq('sold', false).order('created_at', { ascending: false });
+      const { data, error } = await window.sb.from('listings').select('*').order('created_at', { ascending: false });
       if (error) { document.getElementById('resultsCount').textContent = 'Database error: ' + error.message; return; }
       items = data || [];
       updateAdminBadge();
@@ -1023,11 +1166,12 @@
         return;
       }
       const btn = document.getElementById('publishBtn');
-      btn.disabled = true; btn.textContent = 'Submitting...';
+      btn.disabled = true; btn.textContent = 'Compressing & Uploading...';
       const uploadedUrls = [];
-      for (const file of selectedPhotoFiles) {
-        const cleanName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const { error: uploadErr } = await window.sb.storage.from('listing-photos').upload(cleanName, file);
+      for (const rawFile of selectedPhotoFiles) {
+        const compressed = await compressImageFile(rawFile);
+        const cleanName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${compressed.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const { error: uploadErr } = await window.sb.storage.from('listing-photos').upload(cleanName, compressed);
         if (!uploadErr) {
           const { data: pubData } = window.sb.storage.from('listing-photos').getPublicUrl(cleanName);
           uploadedUrls.push(pubData.publicUrl);
@@ -1071,8 +1215,10 @@
     function renderMarketplace() {
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
       const category = document.getElementById('categoryFilter').value;
+      const sortBy = document.getElementById('sortFilter').value;
       const grid = document.getElementById('productGrid');
-      const filtered = items.filter(item => {
+
+      let filtered = items.filter(item => {
         if (item.approved === false) return false;
         const matchesCat = category === 'All' || item.category === category;
         const unlocked = canSeeSellerDetails(item);
@@ -1082,6 +1228,13 @@
           (unlocked && item.seller_name && item.seller_name.toLowerCase().includes(query));
         return matchesCat && matchesQuery;
       });
+
+      if (sortBy === 'price-asc') {
+        filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+      } else if (sortBy === 'price-desc') {
+        filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+      }
+
       document.getElementById('resultsCount').textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'listing' : 'listings'}`;
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><h3>No active listings yet</h3><p>Click "+ Sell (₹25)" to post the first item!</p></div>`;
@@ -1096,6 +1249,7 @@
       const unlocked = canSeeSellerDetails(item);
       const imgSrc = (item.image_urls && item.image_urls.length) ? item.image_urls[0] : 'https://via.placeholder.com/400x300?text=No+Image';
       const delay = Math.min(idx * 0.05, 0.45);
+      const soldRibbon = item.sold ? `<div class="sold-ribbon">SOLD</div>` : '';
       const pendingBadge = item.approved === false ? `<div style="background:var(--black); color:#ddd6fe; font-size:0.74rem; font-weight:700; padding:0.25rem 0.55rem; border-radius:8px; margin-bottom:0.5rem;">⏳ Awaiting ₹25 Verification</div>` : '';
       const sellerLine = unlocked
         ? `Seller: <strong>${item.seller_name}</strong> (Unlocked 🔓)`
@@ -1103,7 +1257,11 @@
       const adminDelBtn = (!isOwnerManage && isAdmin())
         ? `<button class="btn btn-danger" onclick="adminDeleteListing('${item.id}')">🗑️ Delete Listing</button>`
         : '';
-      return `<div class="card" style="animation-delay:${delay}s"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')"><img src="${imgSrc}" alt="${item.title}" loading="lazy" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body">${pendingBadge}<div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">${sellerLine}</div><div class="card-actions">${isOwnerManage ? `<button class="btn btn-danger" onclick="deleteListing('${item.id}')">Mark Sold / Remove</button>` : `<button class="btn ${inCart ? 'btn-outline' : 'btn-dark'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>${adminDelBtn}`}</div></div></div>`;
+      const mainActionBtn = item.sold
+        ? `<button class="btn btn-outline" disabled>Sold Out</button>`
+        : `<button class="btn ${inCart ? 'btn-outline' : 'btn-dark'}" onclick="addToCart('${item.id}')">${inCart ? '✓ In Cart' : 'Add to Cart'}</button>`;
+
+      return `<div class="card ${item.sold ? 'is-sold' : ''}" style="animation-delay:${delay}s"><div class="card-img-wrap" onclick="openDetailModal('${item.id}')">${soldRibbon}<img src="${imgSrc}" alt="${item.title}" loading="lazy" /><button class="wishlist-toggle ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')">${isWished ? '♥' : '♡'}</button></div><div class="card-body">${pendingBadge}<div class="card-meta-top"><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span><span class="year-tag">${item.year}</span></div><div class="card-title" onclick="openDetailModal('${item.id}')">${item.title}</div><div class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</div><div class="card-seller">${sellerLine}</div><div class="card-actions">${isOwnerManage ? (item.sold ? `<button class="btn btn-outline" disabled>✓ Marked as Sold</button>` : `<button class="btn btn-danger" onclick="markListingSold('${item.id}')">✓ Mark as Sold</button>`) : `${mainActionBtn}${adminDelBtn}`}</div></div></div>`;
     }
 
     function openDetailModal(id) {
@@ -1115,13 +1273,25 @@
       const unlocked = canSeeSellerDetails(item);
       const thumbsHTML = images.length > 1 ? `<div class="detail-thumbs">${images.map((src, idx) => `<img src="${src}" class="${idx === 0 ? 'active' : ''}" onclick="swapDetailImg(this, '${src}')" />`).join('')}</div>` : '';
       const sellerDisplay = unlocked ? item.seller_name : 'Hidden until payment 🔒';
+      const waUrl = unlocked ? extractWhatsAppUrl(item.seller_contact, item.title) : null;
+
       let contactHTML = unlocked
-        ? `<div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:0.85rem; border-radius:10px; color:#065f46; margin-top:0.35rem;"><strong>🔓 Seller Details Unlocked:</strong><br/><strong>Name:</strong> ${item.seller_name}<br/><strong>Contact & Hostel:</strong> ${item.seller_contact}</div>`
-        : `<div class="privacy-box">🔒 <strong>Seller Identity & Contact Protected:</strong> Pay a one-time <strong>₹${UNLOCK_FEE_RS}</strong> unlock fee via UPI and enter your 12-digit UTR to reveal the seller's <strong>name, phone number & hostel</strong> immediately.<div style="margin-top:0.65rem;"><button class="btn btn-dark" style="width:100%;" onclick="openUnlockPaymentModal(['${item.id}'])">🔓 Pay ₹${UNLOCK_FEE_RS} & Unlock Seller Details</button></div></div>`;
+        ? `<div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:0.9rem; border-radius:10px; color:#065f46; margin-top:0.35rem;">
+            <strong>🔓 Seller Details Unlocked:</strong><br/>
+            <strong>Name:</strong> ${item.seller_name}<br/>
+            <strong>Contact & Hostel:</strong> ${item.seller_contact}
+            ${waUrl ? `<div style="margin-top:0.65rem;"><a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;">💬 Chat with Seller on WhatsApp</a></div>` : ''}
+            <div class="meetup-tip">🛡️ <strong>Campus Safety Tip:</strong> Meet in a public campus spot like the Main Canteen, Library Entrance, or Hostel Gate during daytime.</div>
+          </div>`
+        : item.sold
+          ? `<div class="privacy-box">🚫 <strong>This item has already been marked SOLD.</strong></div>`
+          : `<div class="privacy-box">🔒 <strong>Seller Identity & Contact Protected:</strong> Pay a one-time <strong>₹${UNLOCK_FEE_RS}</strong> unlock fee via UPI (or use a free No-Deal credit) to reveal the seller's <strong>name, WhatsApp & hostel</strong> immediately.<div style="margin-top:0.65rem;"><button class="btn btn-dark" style="width:100%;" onclick="openUnlockPaymentModal(['${item.id}'])">🔓 Unlock Seller Details (₹${UNLOCK_FEE_RS})</button></div></div>`;
+
       const adminModalDelete = isAdmin()
         ? `<div style="margin-top:0.75rem;"><button class="btn btn-danger" style="width:100%;" onclick="adminDeleteListing('${item.id}')">🗑️ Admin: Delete This Listing</button></div>`
         : '';
-      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem; color:#27272a;">${item.description || ''}</p><div style="background:var(--lavender-bg); padding:0.9rem; border-radius:12px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid var(--lavender-mid);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller Name:</strong> ${sellerDisplay}</div>${contactHTML}</div><div style="display:flex; gap:0.65rem;"><button class="btn btn-dark" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Saved' : '♡ Save'}</button></div>${adminModalDelete}`;
+
+      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title} ${item.sold ? '(SOLD)' : ''}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem; color:#27272a;">${item.description || ''}</p><div style="background:var(--lavender-bg); padding:0.9rem; border-radius:12px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid var(--lavender-mid);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller Name:</strong> ${sellerDisplay}</div>${contactHTML}</div>${item.sold ? '' : `<div style="display:flex; gap:0.65rem;"><button class="btn btn-dark" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Saved' : '♡ Save'}</button></div>`}${adminModalDelete}`;
       openModal('detailModal');
     }
 
@@ -1141,23 +1311,39 @@
       }
       const validIds = listingIds.filter(id => {
         const it = items.find(i => i.id === id);
-        return it && it.seller_id !== currentUser.id && !canSeeSellerDetails(it);
+        return it && !it.sold && it.seller_id !== currentUser.id && !canSeeSellerDetails(it);
       });
       if (validIds.length === 0) {
-        showToast('Seller details are already unlocked (or this is your own item).');
+        showToast('Seller details are already unlocked (or unavailable).');
         return;
       }
       pendingUnlockListingIds = validIds;
       const totalFee = validIds.length * UNLOCK_FEE_RS;
       const titles = validIds.map(id => (items.find(i => i.id === id) || {}).title).filter(Boolean).join(', ');
+      const freeCredits = getAvailableFreeCredits();
+
+      const creditBannerHTML = (freeCredits.length > 0 && validIds.length === 1)
+        ? `<div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:12px; padding:0.9rem; margin-bottom:1rem;">
+            <h4 style="color:#065f46; font-size:0.95rem; margin-bottom:0.3rem;">🎁 You have ${freeCredits.length} Free No-Deal Unlock Credit!</h4>
+            <p style="font-size:0.84rem; color:#047857; margin-bottom:0.65rem;">Redeem your credit to unlock <strong>${titles}</strong> for ₹0 without paying again.</p>
+            <button type="button" class="btn btn-success" style="width:100%;" onclick="redeemFreeCreditUnlock('${freeCredits[0].id}', '${validIds[0]}')">🎁 Use 1 Free Credit & Reveal Seller Now</button>
+          </div>`
+        : '';
 
       document.getElementById('unlockModalBody').innerHTML = `
+        ${creditBannerHTML}
         <div class="fee-box">
           <h4>💳 Instant Seller Details Unlock — ₹${totalFee}</h4>
           <p><strong>Item(s):</strong> ${titles}</p>
-          <p>1. Send <strong>₹${totalFee}</strong> via GPay / PhonePe / Paytm to <strong>${ADMIN_UPI_NUMBER}</strong>.<br/>
-             2. Copy the <strong>12-digit UPI Reference / UTR Number</strong> from your payment receipt and enter it below.<br/>
-             3. The seller's <strong>name, phone number & hostel</strong> will unlock <strong>immediately</strong>.</p>
+          <p>1. Scan QR or tap <strong>Open UPI App</strong> to pay <strong>₹${totalFee}</strong> to <strong>${ADMIN_UPI_NUMBER}</strong>.<br/>
+             2. Enter your <strong>12-digit UPI UTR Number</strong> below to reveal the seller's <strong>name, WhatsApp & hostel</strong> immediately.</p>
+          <div class="upi-pay-panel">
+            <img class="upi-qr-img" src="${buildUpiQrUrl(totalFee, 'Campus Cart Unlock')}" alt="UPI QR ₹${totalFee}" />
+            <div class="upi-pay-actions">
+              <a class="btn btn-primary" href="${buildUpiUri(totalFee, 'Campus Cart Unlock')}">⚡ Open UPI App (₹${totalFee})</a>
+              <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: ${ADMIN_UPI_ID}</button>
+            </div>
+          </div>
         </div>
         <form onsubmit="submitInstantUnlockPayment(event)">
           <div class="form-group">
@@ -1169,6 +1355,35 @@
       `;
       closeDrawer('cartDrawer');
       openModal('unlockModal');
+    }
+
+    async function redeemFreeCreditUnlock(creditRowId, listingId) {
+      if (!currentUser) return;
+      const prof = getUserProfile();
+      // Consume the credit flag on the older request
+      const { error: updateErr } = await window.sb
+        .from('contact_requests')
+        .update({ credit_granted: false, credit_requested: false })
+        .eq('id', creditRowId);
+      if (updateErr) { showToast('Credit error: ' + updateErr.message); return; }
+
+      const { error: insErr } = await window.sb.from('contact_requests').insert({
+        listing_id: listingId,
+        buyer_id: currentUser.id,
+        buyer_name: prof.name,
+        buyer_contact: `${prof.contact} (${prof.hostel})`,
+        status: 'approved',
+        payment_ref: 'FREE-CREDIT'
+      });
+      if (insErr) { showToast('Unlock error: ' + insErr.message); return; }
+
+      await loadContactRequests();
+      pendingUnlockListingIds = [];
+      cart = cart.filter(id => id !== listingId);
+      saveLocalCartWish();
+      renderMarketplace();
+      showUnlockedConfirmation([listingId]);
+      showToast('Free No-Deal credit applied! Seller details unlocked.');
     }
 
     async function submitInstantUnlockPayment(e) {
@@ -1211,28 +1426,33 @@
       cart = cart.filter(id => !unlockedIds.includes(id));
       saveLocalCartWish();
       renderMarketplace();
+      showUnlockedConfirmation(unlockedIds);
+      showToast('Seller name & contact unlocked immediately!');
+    }
 
+    function showUnlockedConfirmation(unlockedIds) {
       const unlockedCardsHTML = unlockedIds.map(id => {
         const it = items.find(i => i.id === id);
         if (!it) return '';
-        return `<div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:0.85rem; border-radius:10px; color:#065f46; margin-bottom:0.75rem;">
+        const waUrl = extractWhatsAppUrl(it.seller_contact, it.title);
+        return `<div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:0.9rem; border-radius:10px; color:#065f46; margin-bottom:0.75rem;">
           <div style="font-weight:800; font-size:0.98rem;">${it.title}</div>
           <div style="margin-top:0.3rem;"><strong>👤 Seller Name:</strong> ${it.seller_name}</div>
           <div style="margin-top:0.2rem; font-size:0.95rem;"><strong>📞 Phone & Hostel:</strong> ${it.seller_contact}</div>
+          ${waUrl ? `<div style="margin-top:0.6rem;"><a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;">💬 Chat on WhatsApp</a></div>` : ''}
         </div>`;
       }).join('');
 
       document.getElementById('unlockModalBody').innerHTML = `
-        <h3 style="color:#059669; margin-bottom:0.75rem;">✅ Payment Verified! Seller Details Unlocked</h3>
+        <h3 style="color:#059669; margin-bottom:0.75rem;">✅ Seller Details Unlocked!</h3>
         ${unlockedCardsHTML}
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem;">Saved in your <strong>Profile → Unlocked Seller Details</strong> tab as well.</p>
+        <div class="meetup-tip" style="margin-bottom:1rem;">🛡️ Meet in a public campus area (Main Canteen, Library, or Hostel Gate). If the item was already sold, you can request a free re-unlock credit in your Profile.</div>
         <button class="btn btn-dark" style="width:100%;" onclick="closeModal('unlockModal')">Done</button>
       `;
 
       if (document.getElementById('detailModal').classList.contains('open') && unlockedIds.length === 1) {
         openDetailModal(unlockedIds[0]);
       }
-      showToast('Seller name & contact unlocked immediately!');
     }
 
     function toggleWishlist(id) {
@@ -1253,7 +1473,7 @@
     function renderCartDrawer() {
       const body = document.getElementById('cartBody');
       const footer = document.getElementById('cartFooter');
-      const cartItems = items.filter(i => cart.includes(i.id) && i.approved !== false);
+      const cartItems = items.filter(i => cart.includes(i.id) && i.approved !== false && !i.sold);
       if (cartItems.length === 0) { body.innerHTML = `<div class="empty-state"><p>Your cart is empty.</p></div>`; footer.innerHTML = ''; return; }
       const total = cartItems.reduce((sum, item) => sum + Number(item.price), 0);
       body.innerHTML = cartItems.map(item => `<div class="drawer-item"><img src="${item.image_urls[0]}" alt="${item.title}" /><div class="drawer-item-info"><div class="drawer-item-title">${item.title}</div><div class="drawer-item-meta">₹${Number(item.price).toLocaleString('en-IN')} • ${item.condition}</div></div><button class="btn btn-danger" style="padding:0.35rem 0.65rem; min-height:34px;" onclick="removeFromCart('${item.id}')">&times;</button></div>`).join('');
@@ -1276,6 +1496,16 @@
       document.getElementById('profDept').textContent = prof.dept;
       document.getElementById('profHostel').textContent = prof.hostel;
       document.getElementById('profContact').textContent = prof.contact;
+
+      const freeCredits = getAvailableFreeCredits();
+      const creditBadge = document.getElementById('profileCreditBadge');
+      if (freeCredits.length > 0) {
+        creditBadge.style.display = 'inline-flex';
+        creditBadge.textContent = `🎁 ${freeCredits.length} Free Unlock ${freeCredits.length === 1 ? 'Credit' : 'Credits'}`;
+      } else {
+        creditBadge.style.display = 'none';
+      }
+
       const area = document.getElementById('profileContentArea');
       if (currentProfileTab === 'listings') {
         const myItems = items.filter(i => i.seller_id === currentUser.id);
@@ -1283,14 +1513,52 @@
       } else if (currentProfileTab === 'requests') {
         const myReqs = contactRequests.filter(r => r.buyer_id === currentUser.id);
         area.innerHTML = myReqs.length === 0 ? `<div class="empty-state"><p>No unlocked seller details yet.</p></div>` : myReqs.map(req => {
-          const listing = req.listings || {}; const isApproved = req.status === 'approved';
-          return `<div class="request-card"><div><strong>${listing.title || 'Item'}</strong> — ₹${Number(listing.price || 0).toLocaleString('en-IN')}<div style="font-size:0.86rem; color:var(--text-muted);">UTR: ${req.payment_ref || '—'}</div>${isApproved ? `<div style="margin-top:0.4rem; color:#065f46; font-weight:700;">🔓 Seller: ${listing.seller_name} — ${listing.seller_contact}</div>` : `<div style="margin-top:0.4rem; color:#dc2626; font-size:0.86rem;">⚠️ Access revoked by Admin.</div>`}</div><span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'Unlocked' : req.status}</span></div>`;
+          const listing = req.listings || {};
+          const isApproved = req.status === 'approved';
+          const waUrl = isApproved ? extractWhatsAppUrl(listing.seller_contact, listing.title || 'Campus Cart Item') : null;
+          let creditBtnHTML = '';
+          if (isApproved && req.payment_ref !== 'FREE-CREDIT') {
+            if (req.credit_granted) {
+              creditBtnHTML = `<span class="credit-pill">🎁 Free Re-Unlock Credit Ready!</span>`;
+            } else if (req.credit_requested) {
+              creditBtnHTML = `<span style="font-size:0.8rem; color:var(--primary); font-weight:700;">⏳ No-Deal Credit Under Review</span>`;
+            } else {
+              creditBtnHTML = `<button class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.78rem; min-height:34px;" onclick="requestNoDealCredit('${req.id}')">⚠️ Report No Deal / Item Sold</button>`;
+            }
+          }
+          return `<div class="request-card">
+            <div style="flex:1;">
+              <strong>${listing.title || 'Item'}</strong> — ₹${Number(listing.price || 0).toLocaleString('en-IN')}
+              <div style="font-size:0.84rem; color:var(--text-muted);">UTR: ${req.payment_ref || '—'}</div>
+              ${isApproved
+                ? `<div style="margin-top:0.4rem; color:#065f46; font-weight:700;">🔓 Seller: ${listing.seller_name} — ${listing.seller_contact}</div>`
+                : `<div style="margin-top:0.4rem; color:#dc2626; font-size:0.86rem;">⚠️ Access revoked by Admin.</div>`}
+              <div style="margin-top:0.55rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="padding:0.35rem 0.75rem; font-size:0.78rem; min-height:34px;">💬 WhatsApp</a>` : ''}
+                ${creditBtnHTML}
+              </div>
+            </div>
+            <span class="status-pill ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'Unlocked' : req.status}</span>
+          </div>`;
         }).join('');
       } else {
         const wishedItems = items.filter(i => wishlist.includes(i.id) && i.approved !== false);
         area.innerHTML = wishedItems.length ? `<div class="product-grid">${wishedItems.map((i, idx) => createProductCardHTML(i, false, idx)).join('')}</div>` : `<div class="empty-state"><p>No saved items.</p></div>`;
       }
     }
+
+    async function requestNoDealCredit(requestId) {
+      const reason = prompt('Briefly explain why the deal did not happen (e.g., "Seller already sold the item" or "Item condition did not match"):');
+      if (!reason || !reason.trim()) return;
+      const { error } = await window.sb
+        .from('contact_requests')
+        .update({ credit_requested: true, credit_reason: reason.trim() })
+        .eq('id', requestId);
+      if (error) { showToast('Error: ' + error.message); return; }
+      showToast('No-Deal credit requested! Admin will review and grant a free re-unlock.');
+      await loadContactRequests();
+    }
+
     function switchProfileTab(tab) {
       currentProfileTab = tab;
       ['listings', 'requests', 'wishlist'].forEach(t => { document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab); });
@@ -1313,10 +1581,10 @@
       const { data: { user } } = await window.sb.auth.getUser(); currentUser = user;
       updateAuthUI(); toggleProfileEdit(); renderProfile(); showToast('Profile saved!');
     }
-    async function deleteListing(id) {
+    async function markListingSold(id) {
       const { error } = await window.sb.from('listings').update({ sold: true }).eq('id', id);
       if (error) { showToast('Error: ' + error.message); return; }
-      showToast('Listing removed.'); await loadListings(); renderProfile();
+      showToast('Marked as SOLD!'); await loadListings(); renderProfile();
     }
 
     async function adminDeleteListing(id) {
@@ -1356,6 +1624,27 @@
         `).join('');
       }
 
+      const creditContainer = document.getElementById('adminCreditRequests');
+      const creditReqs = contactRequests.filter(r => r.credit_requested === true && r.credit_granted !== true);
+      if (creditReqs.length === 0) {
+        creditContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No pending No-Deal credit requests.</p></div>`;
+      } else {
+        creditContainer.innerHTML = creditReqs.map(req => {
+          const listing = req.listings || {};
+          return `<div class="request-card">
+            <div style="flex:1;">
+              <div style="font-weight:800;">Buyer: ${req.buyer_name} (${req.buyer_contact})</div>
+              <div style="font-size:0.88rem; margin-top:0.2rem;"><strong>Item:</strong> ${listing.title || 'Item'} • <strong>Original UTR:</strong> ${req.payment_ref}</div>
+              <div style="font-size:0.88rem; color:var(--danger); margin-top:0.2rem;"><strong>Reason:</strong> "${req.credit_reason || 'No deal'}"</div>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-success" onclick="grantNoDealCredit('${req.id}')">🎁 Grant 1 Free Unlock Credit</button>
+              <button class="btn btn-outline" onclick="dismissNoDealCredit('${req.id}')">Dismiss</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
       const container = document.getElementById('adminRequestsList');
       if (contactRequests.length === 0) {
         container.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No buyer contact unlock payments yet.</p></div>`;
@@ -1369,18 +1658,32 @@
       const allListingsContainer = document.getElementById('adminAllListings');
       const activeListings = items.filter(i => i.approved !== false);
       if (activeListings.length === 0) {
-        allListingsContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No active listings on the marketplace.</p></div>`;
+        allListingsContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No listings on the marketplace.</p></div>`;
       } else {
         allListingsContainer.innerHTML = activeListings.map(item => `
           <div class="request-card">
             <div style="flex:1;">
-              <div style="font-weight:800; font-size:1.02rem;">${item.title} — ₹${Number(item.price).toLocaleString('en-IN')} (${item.category})</div>
+              <div style="font-weight:800; font-size:1.02rem;">${item.title} — ₹${Number(item.price).toLocaleString('en-IN')} (${item.category}) ${item.sold ? '<span style="color:#dc2626;">[SOLD]</span>' : ''}</div>
               <div style="font-size:0.86rem; color:var(--text-muted); margin-top:0.2rem;"><strong>Seller:</strong> ${item.seller_name} (${item.seller_contact})</div>
             </div>
             <button class="btn btn-danger" onclick="adminDeleteListing('${item.id}')">🗑️ Delete Listing</button>
           </div>
         `).join('');
       }
+    }
+
+    async function grantNoDealCredit(requestId) {
+      const { error } = await window.sb.from('contact_requests').update({ credit_granted: true, credit_requested: false }).eq('id', requestId);
+      if (error) { showToast('Error: ' + error.message); return; }
+      showToast('Free re-unlock credit granted to buyer!');
+      await loadContactRequests();
+    }
+
+    async function dismissNoDealCredit(requestId) {
+      const { error } = await window.sb.from('contact_requests').update({ credit_requested: false }).eq('id', requestId);
+      if (error) { showToast('Error: ' + error.message); return; }
+      showToast('Request dismissed.');
+      await loadContactRequests();
     }
 
     async function approveListingFee(listingId) {
