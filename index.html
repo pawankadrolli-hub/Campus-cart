@@ -5,55 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#09090b" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Campus Cart — Student Peer-to-Peer Marketplace</title>
+  <title>Campus Cart — Origin Mirror Edition</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --black: #09090b;
-      --black-soft: #18181b;
-      --black-elevated: #27272a;
-      --lavender-bg: #f6f2ff;
-      --lavender-light: #efe8ff;
-      --lavender-mid: #ddd6fe;
+      --black-soft: rgba(24, 24, 27, 0.86);
+      --black-glass: rgba(12, 12, 16, 0.78);
+      --lavender-bg: #f3eeff;
+      --lavender-light: rgba(239, 232, 255, 0.72);
+      --lavender-mid: rgba(216, 206, 254, 0.78);
       --lavender-glow: #c4b5fd;
       --primary: #7c3aed;
       --primary-bright: #8b5cf6;
-      --primary-hover: #6d28d9;
-      --surface: #ffffff;
+      --glass-surface: rgba(255, 255, 255, 0.56);
+      --glass-surface-strong: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-highlight: inset 0 1px 1.5px rgba(255, 255, 255, 0.96), inset 0 -1px 1px rgba(139, 92, 246, 0.14);
       --text-main: #09090b;
-      --text-muted: #52525b;
+      --text-muted: #4b4b57;
       --danger: #dc2626;
       --success: #059669;
       --whatsapp: #16a34a;
-      --shadow-sm: 0 2px 10px rgba(9, 9, 11, 0.06);
-      --shadow-md: 0 12px 28px rgba(124, 58, 237, 0.14), 0 4px 10px rgba(9, 9, 11, 0.08);
-      --shadow-lg: 0 24px 48px -8px rgba(9, 9, 11, 0.32);
-      --radius: 16px;
-      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-glass: 0 12px 32px -4px rgba(109, 40, 217, 0.14), 0 4px 14px rgba(9, 9, 11, 0.06);
+      --shadow-glass-hover: 0 22px 44px -6px rgba(124, 58, 237, 0.24), 0 8px 20px rgba(9, 9, 11, 0.1);
+      --shadow-lg: 0 28px 60px -10px rgba(9, 9, 11, 0.38);
+      --radius: 22px;
+      --ease-origin: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at top right, #ede9fe 0%, var(--lavender-bg) 45%, #faf8ff 100%);
+      background: linear-gradient(145deg, #ede6ff 0%, #f7f4ff 48%, #e6dcff 100%);
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
       overflow-x: hidden;
+      position: relative;
     }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    /* Ambient Drifting Atomic Light Orbs for True Mirror Reflection */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.65;
+      animation: orbDrift 18s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #c4b5fd 0%, rgba(196, 181, 253, 0) 70%);
+      top: -90px;
+      right: -80px;
+    }
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #a78bfa 0%, rgba(167, 139, 250, 0) 70%);
+      bottom: 8%;
+      left: -120px;
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0) 70%);
+      top: 42%;
+      right: 18%;
+      opacity: 0.85;
+      animation-delay: -11s;
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, -22px) scale(1.08); }
+      100% { transform: translate(-20px, 30px) scale(0.95); }
+    }
+    @keyframes originCardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes modalPop {
-      from { opacity: 0; transform: translateY(24px) scale(0.96); }
+    @keyframes originModalPop {
+      from { opacity: 0; transform: translateY(32px) scale(0.93); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes drawerSlide {
@@ -61,23 +110,24 @@
       to { transform: translateX(0); }
     }
     @keyframes toastIn {
-      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      from { opacity: 0; transform: translateY(20px) scale(0.92); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(167, 139, 250, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(196, 181, 253, 0.5); }
+      50% { box-shadow: 0 0 0 7px rgba(196, 181, 253, 0); }
     }
 
+    /* Sticky Obsidian Mirror Header */
     header {
-      background: rgba(9, 9, 11, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(196, 181, 253, 0.22);
+      background: var(--black-glass);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(9, 9, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 20px rgba(9, 9, 11, 0.22);
     }
 
     .nav-container {
@@ -97,21 +147,21 @@
       gap: 0.6rem;
       font-size: 1.35rem;
       font-weight: 800;
-      color: #f5f3ff;
+      color: #faf5ff;
       letter-spacing: -0.02em;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.25s var(--ease-spring);
+      transition: transform 0.3s var(--ease-origin);
     }
-    .brand:hover { transform: scale(1.02); }
+    .brand:active { transform: scale(0.95); }
     .brand span {
-      background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
+      background: linear-gradient(135deg, #e9d5ff 0%, #a78bfa 100%);
       color: var(--black);
-      padding: 0.22rem 0.55rem;
-      border-radius: 10px;
+      padding: 0.24rem 0.6rem;
+      border-radius: 12px;
       font-size: 1.02rem;
       font-weight: 900;
-      box-shadow: 0 2px 12px rgba(167, 139, 250, 0.4);
+      box-shadow: 0 4px 16px rgba(167, 139, 250, 0.45), inset 0 1px 1px #ffffff;
     }
 
     .search-filter-group {
@@ -122,22 +172,24 @@
     }
     .search-filter-group input,
     .search-filter-group select {
-      padding: 0.6rem 0.8rem;
-      border: 1px solid rgba(196, 181, 253, 0.28);
-      border-radius: 11px;
+      padding: 0.62rem 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
       font-size: 0.9rem;
-      background: var(--black-soft);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
       color: #f5f3ff;
       outline: none;
-      transition: all 0.25s var(--ease-spring);
+      transition: all 0.28s var(--ease-origin);
     }
+    .search-filter-group select option { background: #18181b; color: #f5f3ff; }
     .search-filter-group input::placeholder { color: #a1a1aa; }
     .search-filter-group input { flex: 1; min-width: 0; }
     .search-filter-group input:focus,
     .search-filter-group select:focus {
       border-color: var(--lavender-glow);
-      background: var(--black-elevated);
-      box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.2);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.24);
     }
 
     .nav-actions {
@@ -147,10 +199,11 @@
       flex-wrap: wrap;
     }
 
+    /* Tactile OriginOS Buttons */
     .btn {
       padding: 0.58rem 1rem;
-      border-radius: 11px;
-      border: none;
+      border-radius: 14px;
+      border: 1px solid transparent;
       font-weight: 700;
       font-size: 0.87rem;
       cursor: pointer;
@@ -158,97 +211,103 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      min-height: 40px;
+      min-height: 41px;
       text-decoration: none;
-      transition: transform 0.22s var(--ease-spring), box-shadow 0.22s var(--ease-spring), background 0.2s ease;
+      transition: transform 0.28s var(--ease-origin), box-shadow 0.28s var(--ease-origin), background 0.22s ease;
     }
-    .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, #c4b5fd, #a78bfa);
+      background: linear-gradient(135deg, #ddd6fe 0%, #a78bfa 100%);
       color: var(--black);
-      box-shadow: 0 4px 14px rgba(167, 139, 250, 0.35);
+      border-color: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 6px 18px rgba(167, 139, 250, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.9);
     }
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #ddd6fe, #c4b5fd);
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(167, 139, 250, 0.45);
+      box-shadow: 0 10px 24px rgba(167, 139, 250, 0.5), inset 0 1px 1px #fff;
     }
 
     .btn-dark {
-      background: var(--black);
+      background: linear-gradient(145deg, #18181b 0%, #09090b 100%);
       color: #f5f3ff;
-      border: 1px solid rgba(196, 181, 253, 0.25);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 16px rgba(9, 9, 11, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .btn-dark:hover:not(:disabled) {
-      background: var(--black-elevated);
       transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(9, 9, 11, 0.22);
+      box-shadow: 0 10px 22px rgba(9, 9, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
 
     .btn-whatsapp {
-      background: var(--whatsapp);
+      background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
     .btn-whatsapp:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
 
     .btn-admin {
-      background: rgba(196, 181, 253, 0.16);
-      color: #ddd6fe;
-      border: 1px solid #a78bfa;
+      background: rgba(196, 181, 253, 0.18);
+      color: #ede9fe;
+      border: 1px solid rgba(196, 181, 253, 0.55);
       animation: pulseGlow 2.8s infinite;
     }
-    .btn-admin:hover { background: rgba(196, 181, 253, 0.26); }
 
     .btn-outline {
-      background: var(--surface);
-      border: 1.5px solid var(--lavender-mid);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 8px rgba(9, 9, 11, 0.05), inset 0 1px 0 #fff;
       color: var(--text-main);
     }
-    .btn-outline:hover { background: var(--lavender-light); border-color: var(--primary-bright); }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.9); border-color: var(--primary-bright); }
 
     header .btn-outline {
-      background: var(--black-soft);
-      border: 1px solid rgba(196, 181, 253, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: none;
       color: #f5f3ff;
     }
-    header .btn-outline:hover { background: var(--black-elevated); }
+    header .btn-outline:hover { background: rgba(255, 255, 255, 0.18); }
 
     .btn-danger {
-      background: #fee2e2;
+      background: rgba(254, 226, 226, 0.85);
       color: var(--danger);
-      border: 1px solid #fecaca;
+      border: 1px solid rgba(252, 165, 165, 0.8);
     }
     .btn-danger:hover { background: #fecaca; transform: translateY(-1px); }
 
     .icon-btn {
       position: relative;
-      background: var(--black-soft);
-      border: 1px solid rgba(196, 181, 253, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 0.52rem 0.78rem;
-      min-height: 40px;
-      border-radius: 11px;
+      min-height: 41px;
+      border-radius: 14px;
       cursor: pointer;
       font-size: 1.02rem;
       color: #f5f3ff;
-      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+      transition: transform 0.25s var(--ease-origin), background 0.2s ease;
     }
-    .icon-btn:hover { background: var(--black-elevated); transform: translateY(-1px); }
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.94); }
 
     .badge-count {
       position: absolute;
       top: -6px;
       right: -6px;
-      background: #c4b5fd;
+      background: linear-gradient(135deg, #e9d5ff, #a78bfa);
       color: var(--black);
       font-size: 0.7rem;
-      font-weight: 800;
+      font-weight: 900;
       min-width: 19px;
       height: 19px;
       border-radius: 999px;
@@ -256,14 +315,15 @@
       align-items: center;
       justify-content: center;
       padding: 0 4px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     .credit-pill {
-      background: #dcfce7;
+      background: rgba(220, 252, 231, 0.85);
+      backdrop-filter: blur(10px);
       color: #166534;
       border: 1px solid #86efac;
-      padding: 0.28rem 0.7rem;
+      padding: 0.3rem 0.75rem;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 800;
@@ -272,32 +332,67 @@
       gap: 0.3rem;
     }
 
+    /* OriginOS Glossy Obsidian Hero Mirror Card */
     .hero-banner {
-      background: linear-gradient(135deg, #09090b 0%, #1e1b2e 60%, #2e244d 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(9, 9, 11, 0.9) 0%, rgba(30, 27, 46, 0.86) 55%, rgba(67, 46, 122, 0.85) 100%);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
       color: #faf5ff;
-      border: 1px solid rgba(196, 181, 253, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 44px -8px rgba(9, 9, 11, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.32);
       border-radius: var(--radius);
-      padding: 1.5rem 1.75rem;
-      margin-bottom: 1.75rem;
+      padding: 1.65rem 1.85rem;
+      margin-bottom: 1.85rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      box-shadow: var(--shadow-md);
-      animation: fadeSlideUp 0.45s var(--ease-spring) both;
+      animation: originCardIn 0.55s var(--ease-origin) both;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -30%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+      transform: rotate(25deg);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ddd6fe;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
     }
     .hero-banner h2 {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 800;
       margin-bottom: 0.25rem;
-      background: linear-gradient(90deg, #ffffff, #ddd6fe);
+      background: linear-gradient(90deg, #ffffff 0%, #e9d5ff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .hero-banner p { font-size: 0.92rem; color: #d4d4d8; }
+    .hero-banner p { font-size: 0.92rem; color: #e4e4e7; }
 
-    main { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
 
     .section-header {
       display: flex;
@@ -308,7 +403,7 @@
       gap: 0.5rem;
     }
     .section-header h1 { font-size: 1.45rem; font-weight: 800; color: var(--black); letter-spacing: -0.02em; }
-    .results-meta { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+    .results-meta { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
 
     .product-grid {
       display: grid;
@@ -316,51 +411,73 @@
       gap: 1.35rem;
     }
 
+    /* Specular Frosted Mirror Product Cards */
     .card {
-      background: var(--surface);
-      border: 1.5px solid var(--lavender-mid);
+      position: relative;
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass), var(--glass-highlight);
       border-radius: var(--radius);
       overflow: hidden;
-      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       opacity: 0;
-      animation: fadeSlideUp 0.48s var(--ease-spring) forwards;
-      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring), border-color 0.25s ease;
+      animation: originCardIn 0.55s var(--ease-origin) forwards;
+      transition: transform 0.36s var(--ease-origin), box-shadow 0.36s var(--ease-origin), background 0.3s ease;
     }
+    /* Diagonal Specular Mirror Sweep on Hover/Tap */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+      transform: skewX(-18deg);
+      transition: left 0.65s var(--ease-origin);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .card:hover::before { left: 140%; }
     .card:hover {
-      transform: translateY(-6px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--black);
+      transform: translateY(-7px) scale(1.01);
+      background: var(--glass-surface-strong);
+      box-shadow: var(--shadow-glass-hover), var(--glass-highlight);
     }
-    .card.is-sold { opacity: 0.85; }
+    .card:active { transform: scale(0.98); }
+    .card.is-sold { opacity: 0.82; }
 
     .card-img-wrap {
       position: relative;
       height: 195px;
-      background: var(--lavender-light);
+      background: rgba(237, 233, 254, 0.55);
       cursor: pointer;
       overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.65);
     }
     .card-img-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.45s var(--ease-spring);
+      transition: transform 0.55s var(--ease-origin);
     }
-    .card:hover .card-img-wrap img { transform: scale(1.06); }
+    .card:hover .card-img-wrap img { transform: scale(1.07); }
 
     .sold-ribbon {
       position: absolute;
       top: 12px;
       left: 12px;
-      background: var(--black);
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(10px);
       color: #fca5a5;
-      border: 1px solid #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.7);
       font-size: 0.72rem;
       font-weight: 900;
       padding: 0.25rem 0.65rem;
-      border-radius: 8px;
+      border-radius: 10px;
       letter-spacing: 0.06em;
       z-index: 2;
     }
@@ -369,129 +486,175 @@
       position: absolute;
       top: 10px;
       right: 10px;
-      background: rgba(9, 9, 11, 0.78);
+      background: rgba(9, 9, 11, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #f5f3ff;
-      border: 1px solid rgba(196, 181, 253, 0.3);
-      width: 36px;
-      height: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      width: 37px;
+      height: 37px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.1rem;
       cursor: pointer;
-      transition: transform 0.22s var(--ease-spring), background 0.2s ease;
-      z-index: 2;
+      transition: transform 0.28s var(--ease-origin), background 0.2s ease;
+      z-index: 4;
     }
-    .wishlist-toggle:hover { transform: scale(1.12); background: var(--black); }
-    .wishlist-toggle.active { color: #f43f5e; background: #fff; border-color: #fecdd3; }
+    .wishlist-toggle:hover { transform: scale(1.14); background: var(--black); }
+    .wishlist-toggle:active { transform: scale(0.9); }
+    .wishlist-toggle.active { color: #f43f5e; background: rgba(255, 255, 255, 0.92); border-color: #fecdd3; }
 
-    .card-body { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
+    .card-body { padding: 1.05rem; display: flex; flex-direction: column; flex: 1; }
     .card-meta-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.4rem; flex-wrap: wrap; }
-    .condition-badge { font-size: 0.7rem; font-weight: 800; padding: 0.22rem 0.58rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
-    .cond-brand-new { background: var(--black); color: #ddd6fe; }
-    .cond-like-new { background: #ede9fe; color: #5b21b6; }
-    .cond-good { background: #f3e8ff; color: #6b21a8; }
-    .cond-fair { background: #fae8ff; color: #86198f; }
-    .cond-heavily-used { background: #fee2e2; color: #991b1b; }
-    .year-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--black); margin-bottom: 0.25rem; cursor: pointer; }
-    .card-price { font-size: 1.24rem; font-weight: 900; color: var(--primary); margin-bottom: 0.35rem; }
+    .condition-badge { font-size: 0.69rem; font-weight: 800; padding: 0.24rem 0.62rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .cond-brand-new { background: var(--black); color: #e9d5ff; }
+    .cond-like-new { background: rgba(237, 233, 254, 0.9); color: #5b21b6; border: 1px solid rgba(167, 139, 250, 0.4); }
+    .cond-good { background: rgba(243, 232, 255, 0.9); color: #6b21a8; border: 1px solid rgba(192, 132, 252, 0.4); }
+    .cond-fair { background: rgba(250, 232, 255, 0.9); color: #86198f; }
+    .cond-heavily-used { background: rgba(254, 226, 226, 0.9); color: #991b1b; }
+    .year-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
+    .card-title { font-size: 1.05rem; font-weight: 800; color: var(--black); margin-bottom: 0.25rem; cursor: pointer; }
+    .card-price { font-size: 1.26rem; font-weight: 900; color: var(--primary); margin-bottom: 0.35rem; }
     .card-seller { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.9rem; }
     .card-actions { margin-top: auto; display: flex; flex-direction: column; gap: 0.45rem; }
     .card-actions .btn { width: 100%; }
 
     .view-section { display: none; }
-    .view-section.active { display: block; animation: fadeSlideUp 0.35s var(--ease-spring) both; }
+    .view-section.active { display: block; animation: originCardIn 0.4s var(--ease-origin) both; }
 
-    .profile-card {
-      background: var(--surface);
-      border: 1.5px solid var(--lavender-mid);
+    /* Frosted Glass Profile & Admin Containers */
+    .profile-card,
+    .request-card {
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass), var(--glass-highlight);
       border-radius: var(--radius);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 1.75rem;
     }
+    .profile-card { padding: 1.5rem; margin-bottom: 1.75rem; }
     .profile-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
     .profile-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .info-box { background: var(--lavender-bg); padding: 0.85rem 1rem; border-radius: 10px; border: 1px solid var(--lavender-mid); }
+    .info-box {
+      background: rgba(255, 255, 255, 0.55);
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
     .info-box label { display: block; font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
-    .info-box p { font-weight: 700; font-size: 0.98rem; color: var(--black); margin-top: 0.15rem; }
+    .info-box p { font-weight: 800; font-size: 0.98rem; color: var(--black); margin-top: 0.15rem; }
 
-    .tabs { display: flex; gap: 0.5rem; border-bottom: 2px solid var(--lavender-mid); margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 0.5rem; border-bottom: 1.5px solid rgba(167, 139, 250, 0.35); margin-bottom: 1.25rem; flex-wrap: wrap; }
     .tab-btn { background: none; border: none; padding: 0.65rem 1.1rem; font-weight: 700; font-size: 0.95rem; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.2s ease; }
     .tab-btn.active { color: var(--black); border-bottom-color: var(--black); }
 
     .request-card {
-      background: var(--surface);
-      border: 1.5px solid var(--lavender-mid);
-      border-radius: var(--radius);
       padding: 1.15rem;
       margin-bottom: 1rem;
-      box-shadow: var(--shadow-sm);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1rem;
-      animation: fadeSlideUp 0.35s var(--ease-spring) both;
+      animation: originCardIn 0.4s var(--ease-origin) both;
     }
-    .status-pill { padding: 0.25rem 0.68rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; }
+    .status-pill { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; }
     .status-pending { background: var(--black); color: #ddd6fe; }
     .status-approved { background: #dcfce7; color: #166534; }
 
+    /* OriginOS Atomic Payment Widget */
     .fee-box {
-      background: var(--lavender-light);
-      border: 1.5px solid var(--black);
-      border-radius: 12px;
-      padding: 1rem;
+      background: linear-gradient(145deg, rgba(243, 238, 255, 0.85), rgba(255, 255, 255, 0.78));
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(124, 58, 237, 0.45);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.1), inset 0 1px 1px #ffffff;
+      border-radius: 18px;
+      padding: 1.05rem;
       margin-bottom: 1rem;
     }
-    .fee-box h4 { color: var(--black); font-size: 0.96rem; font-weight: 800; margin-bottom: 0.35rem; }
-    .fee-box p { font-size: 0.85rem; color: #27272a; margin-bottom: 0.65rem; }
+    .fee-box h4 { color: var(--black); font-size: 0.98rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .fee-box p { font-size: 0.85rem; color: #27272a; margin-bottom: 0.7rem; }
 
     .upi-pay-panel {
       display: flex;
       align-items: center;
       gap: 0.9rem;
-      background: #fff;
-      border: 1.5px solid var(--lavender-mid);
-      border-radius: 10px;
-      padding: 0.75rem;
-      margin-bottom: 0.75rem;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 1px 1px #fff;
+      border-radius: 14px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
       flex-wrap: wrap;
     }
-    .upi-qr-img {
-      width: 96px;
-      height: 96px;
-      border-radius: 8px;
-      border: 1px solid var(--lavender-mid);
-      background: #fff;
+    .upi-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
       flex-shrink: 0;
+    }
+    .upi-qr-img {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      border: 1px solid rgba(196, 181, 253, 0.7);
+      background: #fff;
+      padding: 4px;
     }
     .upi-pay-actions {
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
       flex: 1;
-      min-width: 175px;
+      min-width: 185px;
+    }
+    .upi-app-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+    .btn-phonepe {
+      background: linear-gradient(135deg, #6739b7, #5f259f);
+      color: #fff;
+      padding: 0.5rem 0.45rem;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 12px rgba(95, 37, 159, 0.28);
+    }
+    .btn-gpay {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      padding: 0.5rem 0.45rem;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-paytm {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      padding: 0.5rem 0.45rem;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
     }
 
     .meetup-tip {
-      background: #f5f3ff;
-      border: 1px solid var(--lavender-mid);
-      border-radius: 8px;
-      padding: 0.55rem 0.75rem;
+      background: rgba(245, 243, 255, 0.85);
+      border: 1px solid rgba(196, 181, 253, 0.7);
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
       font-size: 0.8rem;
       color: #4c1d95;
-      margin-top: 0.55rem;
+      margin-top: 0.6rem;
     }
 
+    /* OriginOS System Sheet Modals */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(9, 9, 11, 0.68);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 9, 11, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -500,16 +663,18 @@
     }
     .backdrop.open { display: flex; }
     .modal {
-      background: var(--surface);
-      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-radius: 26px;
       width: 100%;
       max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 1.5rem;
-      box-shadow: var(--shadow-lg);
-      border: 2px solid var(--black);
-      animation: modalPop 0.32s var(--ease-spring) both;
+      box-shadow: var(--shadow-lg), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.96);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      animation: originModalPop 0.38s var(--ease-origin) both;
     }
     .modal-header {
       display: flex;
@@ -517,14 +682,14 @@
       align-items: center;
       margin-bottom: 1.1rem;
       padding-bottom: 0.75rem;
-      border-bottom: 1.5px solid var(--lavender-mid);
+      border-bottom: 1px solid rgba(167, 139, 250, 0.3);
     }
     .modal-header h2 { font-size: 1.22rem; font-weight: 800; color: var(--black); }
     .close-btn {
-      background: var(--lavender-light);
-      border: 1px solid var(--lavender-mid);
-      width: 34px;
-      height: 34px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      width: 35px;
+      height: 35px;
       border-radius: 50%;
       font-size: 1.25rem;
       line-height: 1;
@@ -533,45 +698,48 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s var(--ease-spring), background 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: transform 0.28s var(--ease-origin), background 0.2s ease;
     }
     .close-btn:hover { background: var(--black); color: #f5f3ff; transform: rotate(90deg); }
 
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(9, 9, 11, 0.58);
-      backdrop-filter: blur(3px);
+      background: rgba(9, 9, 11, 0.48);
+      backdrop-filter: blur(8px);
       display: none;
       justify-content: flex-end;
       z-index: 250;
     }
     .drawer-backdrop.open { display: flex; }
     .drawer {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
       width: 100%;
       max-width: 420px;
       height: 100%;
       display: flex;
       flex-direction: column;
       box-shadow: var(--shadow-lg);
-      border-left: 2px solid var(--black);
-      animation: drawerSlide 0.32s var(--ease-spring) both;
+      border-left: 1.5px solid rgba(255, 255, 255, 0.9);
+      animation: drawerSlide 0.36s var(--ease-origin) both;
     }
     .drawer-header {
       padding: 1.15rem 1.25rem;
-      background: var(--black);
+      background: rgba(9, 9, 11, 0.92);
       color: #f5f3ff;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .drawer-body { padding: 1.15rem 1.25rem; overflow-y: auto; flex: 1; }
-    .drawer-footer { padding: 1.15rem 1.25rem; border-top: 1.5px solid var(--lavender-mid); background: var(--lavender-bg); }
-    .drawer-item { display: flex; gap: 0.85rem; padding: 0.75rem 0; border-bottom: 1px solid var(--lavender-mid); align-items: center; }
-    .drawer-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--lavender-light); border: 1px solid var(--lavender-mid); }
+    .drawer-footer { padding: 1.15rem 1.25rem; border-top: 1px solid rgba(167, 139, 250, 0.3); background: rgba(246, 242, 255, 0.75); }
+    .drawer-item { display: flex; gap: 0.85rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(167, 139, 250, 0.25); align-items: center; }
+    .drawer-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; background: var(--lavender-light); border: 1px solid #fff; }
     .drawer-item-info { flex: 1; }
-    .drawer-item-title { font-weight: 700; font-size: 0.95rem; color: var(--black); }
+    .drawer-item-title { font-weight: 800; font-size: 0.95rem; color: var(--black); }
     .drawer-item-meta { font-size: 0.82rem; color: var(--text-muted); }
 
     .form-group { margin-bottom: 0.95rem; }
@@ -580,44 +748,54 @@
     .form-group select,
     .form-group textarea {
       width: 100%;
-      padding: 0.65rem 0.85rem;
-      border: 1.5px solid var(--lavender-mid);
-      border-radius: 10px;
+      padding: 0.68rem 0.88rem;
+      border: 1px solid rgba(196, 181, 253, 0.75);
+      border-radius: 13px;
       font-size: 0.95rem;
       outline: none;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.85);
       color: var(--black);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(9, 9, 11, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
     .form-group input:focus,
     .form-group select:focus,
     .form-group textarea:focus {
-      border-color: var(--black);
-      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3.5px rgba(139, 92, 246, 0.22);
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 
     .preview-strip { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
-    .preview-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--black); }
+    .preview-strip img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1.5px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
 
     .detail-gallery { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
-    .detail-main-img { width: 100%; height: 270px; object-fit: cover; border-radius: 12px; background: var(--lavender-light); border: 1px solid var(--lavender-mid); }
+    .detail-main-img { width: 100%; height: 270px; object-fit: cover; border-radius: 16px; background: var(--lavender-light); border: 1px solid rgba(255, 255, 255, 0.9); }
     .detail-thumbs { display: flex; gap: 0.5rem; overflow-x: auto; }
-    .detail-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s ease; }
+    .detail-thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s ease; }
     .detail-thumbs img:hover { transform: scale(1.06); }
-    .detail-thumbs img.active { border-color: var(--black); }
+    .detail-thumbs img.active { border-color: var(--primary); }
 
     .privacy-box {
-      background: var(--lavender-light);
-      border: 1.5px dashed var(--black);
-      padding: 0.85rem;
-      border-radius: 10px;
+      background: rgba(239, 232, 255, 0.72);
+      border: 1.5px dashed rgba(124, 58, 237, 0.55);
+      padding: 0.9rem;
+      border-radius: 14px;
       font-size: 0.85rem;
       color: var(--black);
       margin-top: 0.35rem;
     }
 
-    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      background: var(--glass-surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+    }
 
     .toast-container {
       position: fixed;
@@ -630,16 +808,18 @@
       max-width: calc(100vw - 2.5rem);
     }
     .toast {
-      background: var(--black);
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       color: #f5f3ff;
-      padding: 0.8rem 1.15rem;
-      border-radius: 12px;
+      padding: 0.82rem 1.2rem;
+      border-radius: 16px;
       font-size: 0.9rem;
       font-weight: 600;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-left: 4px solid #c4b5fd;
-      animation: toastIn 0.3s var(--ease-spring) both;
+      animation: toastIn 0.35s var(--ease-origin) both;
     }
 
     @media (max-width: 768px) {
@@ -656,15 +836,15 @@
       .nav-actions { gap: 0.4rem; }
       .nav-actions .btn { padding: 0.5rem 0.78rem; font-size: 0.82rem; }
       main { padding: 1rem 0.85rem 4.5rem; }
-      .hero-banner { padding: 1.15rem 1.2rem; }
-      .hero-banner h2 { font-size: 1.18rem; }
+      .hero-banner { padding: 1.2rem 1.25rem; }
+      .hero-banner h2 { font-size: 1.2rem; }
       .hero-banner .btn { width: 100%; }
       .form-row { grid-template-columns: 1fr; }
       .backdrop { padding: 0.5rem; align-items: flex-end; }
       .modal {
         max-height: 92vh;
-        border-radius: 18px 18px 12px 12px;
-        padding: 1.15rem;
+        border-radius: 26px 26px 16px 16px;
+        padding: 1.2rem;
       }
       .drawer { max-width: 100%; }
       .toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
@@ -676,7 +856,7 @@
         gap: 0.75rem;
       }
       .card-img-wrap { height: 145px; }
-      .card-body { padding: 0.75rem; }
+      .card-body { padding: 0.78rem; }
       .card-title { font-size: 0.94rem; }
       .card-price { font-size: 1.08rem; }
       .card-seller { font-size: 0.74rem; margin-bottom: 0.65rem; }
@@ -686,6 +866,12 @@
   </style>
 </head>
 <body>
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
   <header>
     <div class="nav-container">
       <div class="brand" onclick="switchView('marketplace')"><span>CC</span> Campus Cart</div>
@@ -722,8 +908,9 @@
     <section id="marketplaceView" class="view-section active">
       <div class="hero-banner">
         <div>
+          <span class="hero-tag">✦ Campus Peer-to-Peer Marketplace</span>
           <h2>Buy & Sell Smarter on Campus</h2>
-          <p>Verified student listings • 1-tap UPI & WhatsApp connect • Free re-unlock protection if a deal falls through</p>
+          <p>Verified student listings • Direct PhonePe / GPay & WhatsApp connect • Free re-unlock protection</p>
         </div>
         <button class="btn btn-primary" onclick="requireAuth(() => openModal('sellModal'))">+ Post Your Item</button>
       </div>
@@ -875,11 +1062,18 @@
 
         <div class="fee-box">
           <h4>💳 One-Time Listing Fee: ₹25</h4>
-          <p>Scan the QR or tap below to pay <strong>₹25</strong> to <strong>7829179517@ybl</strong> (enter <strong>25</strong> in your UPI app), then paste your 12-digit UTR ID below.</p>
+          <p>Tap your UPI app below (or scan/save QR) to pay <strong>₹25</strong> to <strong>7829179517@ybl</strong>, then enter your 12-digit UTR ID.</p>
           <div class="upi-pay-panel">
-            <img class="upi-qr-img" id="sellUpiQr" alt="UPI QR ₹25" />
+            <div class="upi-qr-wrap">
+              <img class="upi-qr-img" id="sellUpiQr" alt="UPI QR 7829179517@ybl" />
+              <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem; font-size:0.72rem; min-height:28px;" onclick="downloadUpiQr()">📥 Save QR</button>
+            </div>
             <div class="upi-pay-actions">
-              <a class="btn btn-primary" id="sellUpiLink" href="#">⚡ Open UPI App to Pay ₹25</a>
+              <div class="upi-app-row">
+                <a class="btn btn-phonepe" id="sellPhonePeLink" href="#">PhonePe</a>
+                <a class="btn btn-gpay" id="sellGPayLink" href="#">GPay</a>
+                <a class="btn btn-paytm" id="sellPaytmLink" href="#">Paytm</a>
+              </div>
               <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: 7829179517@ybl</button>
             </div>
           </div>
@@ -925,7 +1119,6 @@
     const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
     const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
     const ADMIN_UPI_ID = '7829179517@ybl';
-    const ADMIN_UPI_NUMBER = '+91 7829179517';
     const UNLOCK_FEE_RS = 25;
 
     const persistentAuthStorage = (() => {
@@ -968,15 +1161,40 @@
     let currentProfileTab = 'listings';
     let isSignUpMode = false;
 
-    function buildUpiUri(amount, note) {
-      return `upi://pay?pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('Pavan Kadrolli')}&cu=INR`;
+    /* Direct App-Specific UPI Intents (Bypasses Android multi-app chooser & "Add Bank" loop) */
+    function getUpiQueryParams() {
+      return `pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('Pavan Kadrolli')}&cu=INR`;
     }
-    function buildUpiQrUrl(amount, note) {
-      return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(buildUpiUri(amount, note))}`;
+    function buildAppUpiLinks() {
+      const q = getUpiQueryParams();
+      return {
+        phonepe: `phonepe://pay?${q}`,
+        gpay: `tez://upi/pay?${q}`,
+        paytm: `paytmmp://pay?${q}`,
+        qr: `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent('upi://pay?' + q)}`
+      };
     }
     function copyUpiId() {
       navigator.clipboard?.writeText(ADMIN_UPI_ID);
       showToast(`Copied UPI ID: ${ADMIN_UPI_ID}`);
+    }
+    async function downloadUpiQr() {
+      const qrUrl = buildAppUpiLinks().qr;
+      try {
+        const res = await fetch(qrUrl);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = 'CampusCart-UPI-QR.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+        showToast('QR saved! Open PhonePe/GPay → Scan QR → Upload from Gallery.');
+      } catch (_) {
+        window.open(qrUrl, '_blank');
+      }
     }
 
     function extractWhatsAppUrl(contactStr, itemTitle) {
@@ -1055,8 +1273,11 @@
     }
 
     async function initApp() {
-      document.getElementById('sellUpiQr').src = buildUpiQrUrl(25, 'Campus Cart Listing Fee');
-      document.getElementById('sellUpiLink').href = buildUpiUri(25, 'Campus Cart Listing Fee');
+      const upiLinks = buildAppUpiLinks();
+      document.getElementById('sellUpiQr').src = upiLinks.qr;
+      document.getElementById('sellPhonePeLink').href = upiLinks.phonepe;
+      document.getElementById('sellGPayLink').href = upiLinks.gpay;
+      document.getElementById('sellPaytmLink').href = upiLinks.paytm;
 
       try {
         const { data: { session } } = await window.sb.auth.getSession();
@@ -1277,7 +1498,7 @@
       const waUrl = unlocked ? extractWhatsAppUrl(item.seller_contact, item.title) : null;
 
       let contactHTML = unlocked
-        ? `<div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:0.9rem; border-radius:10px; color:#065f46; margin-top:0.35rem;">
+        ? `<div style="background:rgba(236, 253, 245, 0.88); border:1.5px solid #6ee7b7; padding:0.9rem; border-radius:14px; color:#065f46; margin-top:0.35rem;">
             <strong>🔓 Seller Details Unlocked:</strong><br/>
             <strong>Name:</strong> ${item.seller_name}<br/>
             <strong>Contact & Hostel:</strong> ${item.seller_contact}
@@ -1292,7 +1513,7 @@
         ? `<div style="margin-top:0.75rem;"><button class="btn btn-danger" style="width:100%;" onclick="adminDeleteListing('${item.id}')">🗑️ Admin: Delete This Listing</button></div>`
         : '';
 
-      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title} ${item.sold ? '(SOLD)' : ''}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem; color:#27272a;">${item.description || ''}</p><div style="background:var(--lavender-bg); padding:0.9rem; border-radius:12px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid var(--lavender-mid);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller Name:</strong> ${sellerDisplay}</div>${contactHTML}</div>${item.sold ? '' : `<div style="display:flex; gap:0.65rem;"><button class="btn btn-dark" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Saved' : '♡ Save'}</button></div>`}${adminModalDelete}`;
+      document.getElementById('detailModalContent').innerHTML = `<div class="modal-header"><h2>${item.title} ${item.sold ? '(SOLD)' : ''}</h2><button class="close-btn" onclick="closeModal('detailModal')">&times;</button></div><div class="detail-gallery"><img id="detailMainImg" class="detail-main-img" src="${images[0]}" alt="${item.title}" />${thumbsHTML}</div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"><span class="card-price" style="font-size:1.5rem; margin:0;">₹${Number(item.price).toLocaleString('en-IN')}</span><span class="condition-badge ${getConditionClass(item.condition)}">${item.condition}</span></div><p style="margin-bottom:1rem; color:#27272a;">${item.description || ''}</p><div style="background:rgba(255, 255, 255, 0.65); padding:0.95rem; border-radius:16px; font-size:0.88rem; margin-bottom:1.1rem; display:grid; gap:0.35rem; border:1px solid rgba(255, 255, 255, 0.95);"><div><strong>Category:</strong> ${item.category}</div><div><strong>Year of Purchase:</strong> ${item.year}</div><div><strong>Color:</strong> ${item.color || 'N/A'}</div><div><strong>Seller Name:</strong> ${sellerDisplay}</div>${contactHTML}</div>${item.sold ? '' : `<div style="display:flex; gap:0.65rem;"><button class="btn btn-dark" style="flex:2;" onclick="addToCart('${item.id}'); openDetailModal('${item.id}')">${inCart ? '✓ Added to Cart' : 'Add to Cart'}</button><button class="btn btn-outline" style="flex:1;" onclick="toggleWishlist('${item.id}'); openDetailModal('${item.id}')">${isWished ? '♥ Saved' : '♡ Save'}</button></div>`}${adminModalDelete}`;
       openModal('detailModal');
     }
 
@@ -1322,9 +1543,10 @@
       const totalFee = validIds.length * UNLOCK_FEE_RS;
       const titles = validIds.map(id => (items.find(i => i.id === id) || {}).title).filter(Boolean).join(', ');
       const freeCredits = getAvailableFreeCredits();
+      const upiLinks = buildAppUpiLinks();
 
       const creditBannerHTML = (freeCredits.length > 0 && validIds.length === 1)
-        ? `<div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:12px; padding:0.9rem; margin-bottom:1rem;">
+        ? `<div style="background:rgba(236, 253, 245, 0.9); border:1.5px solid #10b981; border-radius:16px; padding:0.9rem; margin-bottom:1rem;">
             <h4 style="color:#065f46; font-size:0.95rem; margin-bottom:0.3rem;">🎁 You have ${freeCredits.length} Free No-Deal Unlock Credit!</h4>
             <p style="font-size:0.84rem; color:#047857; margin-bottom:0.65rem;">Redeem your credit to unlock <strong>${titles}</strong> for ₹0 without paying again.</p>
             <button type="button" class="btn btn-success" style="width:100%;" onclick="redeemFreeCreditUnlock('${freeCredits[0].id}', '${validIds[0]}')">🎁 Use 1 Free Credit & Reveal Seller Now</button>
@@ -1336,12 +1558,19 @@
         <div class="fee-box">
           <h4>💳 Instant Seller Details Unlock — ₹${totalFee}</h4>
           <p><strong>Item(s):</strong> ${titles}</p>
-          <p>1. Scan QR or tap <strong>Open UPI App</strong> to pay <strong>₹${totalFee}</strong> to <strong>${ADMIN_UPI_ID}</strong> (enter <strong>${totalFee}</strong> in your UPI app).<br/>
+          <p>1. Tap your UPI app below (or save/scan QR) to pay <strong>₹${totalFee}</strong> to <strong>${ADMIN_UPI_ID}</strong>.<br/>
              2. Paste your <strong>12-digit UPI UTR Number</strong> below to reveal the seller's <strong>name, WhatsApp & hostel</strong> immediately.</p>
           <div class="upi-pay-panel">
-            <img class="upi-qr-img" src="${buildUpiQrUrl(totalFee, 'Campus Cart Unlock')}" alt="UPI QR ₹${totalFee}" />
+            <div class="upi-qr-wrap">
+              <img class="upi-qr-img" src="${upiLinks.qr}" alt="UPI QR ${ADMIN_UPI_ID}" />
+              <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem; font-size:0.72rem; min-height:28px;" onclick="downloadUpiQr()">📥 Save QR</button>
+            </div>
             <div class="upi-pay-actions">
-              <a class="btn btn-primary" href="${buildUpiUri(totalFee, 'Campus Cart Unlock')}">⚡ Open UPI App (₹${totalFee})</a>
+              <div class="upi-app-row">
+                <a class="btn btn-phonepe" href="${upiLinks.phonepe}">PhonePe</a>
+                <a class="btn btn-gpay" href="${upiLinks.gpay}">GPay</a>
+                <a class="btn btn-paytm" href="${upiLinks.paytm}">Paytm</a>
+              </div>
               <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: ${ADMIN_UPI_ID}</button>
             </div>
           </div>
@@ -1435,7 +1664,7 @@
         const it = items.find(i => i.id === id);
         if (!it) return '';
         const waUrl = extractWhatsAppUrl(it.seller_contact, it.title);
-        return `<div style="background:#ecfdf5; border:1.5px solid #6ee7b7; padding:0.9rem; border-radius:10px; color:#065f46; margin-bottom:0.75rem;">
+        return `<div style="background:rgba(236, 253, 245, 0.9); border:1.5px solid #6ee7b7; padding:0.9rem; border-radius:14px; color:#065f46; margin-bottom:0.75rem;">
           <div style="font-weight:800; font-size:0.98rem;">${it.title}</div>
           <div style="margin-top:0.3rem;"><strong>👤 Seller Name:</strong> ${it.seller_name}</div>
           <div style="margin-top:0.2rem; font-size:0.95rem;"><strong>📞 Phone & Hostel:</strong> ${it.seller_contact}</div>
@@ -1607,7 +1836,7 @@
       const pendingContainer = document.getElementById('adminPendingListings');
       const pendingListings = items.filter(i => i.approved === false);
       if (pendingListings.length === 0) {
-        pendingContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No pending ₹25 listing fee approvals right now.</p></div>`;
+        pendingContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem;"><p>No pending ₹25 listing fee approvals right now.</p></div>`;
       } else {
         pendingContainer.innerHTML = pendingListings.map(item => `
           <div class="request-card">
@@ -1627,7 +1856,7 @@
       const creditContainer = document.getElementById('adminCreditRequests');
       const creditReqs = contactRequests.filter(r => r.credit_requested === true && r.credit_granted !== true);
       if (creditReqs.length === 0) {
-        creditContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No pending No-Deal credit requests.</p></div>`;
+        creditContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem;"><p>No pending No-Deal credit requests.</p></div>`;
       } else {
         creditContainer.innerHTML = creditReqs.map(req => {
           const listing = req.listings || {};
@@ -1647,7 +1876,7 @@
 
       const container = document.getElementById('adminRequestsList');
       if (contactRequests.length === 0) {
-        container.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No buyer contact unlock payments yet.</p></div>`;
+        container.innerHTML = `<div class="empty-state" style="padding:1.5rem;"><p>No buyer contact unlock payments yet.</p></div>`;
       } else {
         container.innerHTML = contactRequests.map(req => {
           const listing = req.listings || {}; const isApproved = req.status === 'approved';
@@ -1658,7 +1887,7 @@
       const allListingsContainer = document.getElementById('adminAllListings');
       const activeListings = items.filter(i => i.approved !== false);
       if (activeListings.length === 0) {
-        allListingsContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem; background:#fff; border-radius:14px; border:1.5px solid var(--lavender-mid);"><p>No listings on the marketplace.</p></div>`;
+        allListingsContainer.innerHTML = `<div class="empty-state" style="padding:1.5rem;"><p>No listings on the marketplace.</p></div>`;
       } else {
         allListingsContainer.innerHTML = activeListings.map(item => `
           <div class="request-card">
