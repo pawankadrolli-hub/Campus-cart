@@ -51,7 +51,6 @@
       position: relative;
     }
 
-    /* Ambient Drifting Atomic Light Orbs for True Mirror Reflection */
     .ambient-canvas {
       position: fixed;
       inset: 0;
@@ -118,7 +117,6 @@
       50% { box-shadow: 0 0 0 7px rgba(196, 181, 253, 0); }
     }
 
-    /* Sticky Obsidian Mirror Header */
     header {
       background: var(--black-glass);
       backdrop-filter: blur(26px) saturate(180%);
@@ -199,7 +197,6 @@
       flex-wrap: wrap;
     }
 
-    /* Tactile OriginOS Buttons */
     .btn {
       padding: 0.58rem 1rem;
       border-radius: 14px;
@@ -332,7 +329,6 @@
       gap: 0.3rem;
     }
 
-    /* OriginOS Glossy Obsidian Hero Mirror Card */
     .hero-banner {
       position: relative;
       overflow: hidden;
@@ -411,7 +407,6 @@
       gap: 1.35rem;
     }
 
-    /* Specular Frosted Mirror Product Cards */
     .card {
       position: relative;
       background: var(--glass-surface);
@@ -427,7 +422,6 @@
       animation: originCardIn 0.55s var(--ease-origin) forwards;
       transition: transform 0.36s var(--ease-origin), box-shadow 0.36s var(--ease-origin), background 0.3s ease;
     }
-    /* Diagonal Specular Mirror Sweep on Hover/Tap */
     .card::before {
       content: "";
       position: absolute;
@@ -524,7 +518,6 @@
     .view-section { display: none; }
     .view-section.active { display: block; animation: originCardIn 0.4s var(--ease-origin) both; }
 
-    /* Frosted Glass Profile & Admin Containers */
     .profile-card,
     .request-card {
       background: var(--glass-surface-strong);
@@ -564,7 +557,6 @@
     .status-pending { background: var(--black); color: #ddd6fe; }
     .status-approved { background: #dcfce7; color: #166534; }
 
-    /* OriginOS Atomic Payment Widget */
     .fee-box {
       background: linear-gradient(145deg, rgba(243, 238, 255, 0.85), rgba(255, 255, 255, 0.78));
       backdrop-filter: blur(18px);
@@ -581,7 +573,7 @@
       display: flex;
       align-items: center;
       gap: 0.9rem;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: inset 0 1px 1px #fff;
       border-radius: 14px;
@@ -597,8 +589,9 @@
       flex-shrink: 0;
     }
     .upi-qr-img {
-      width: 100px;
-      height: 100px;
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
       border-radius: 12px;
       border: 1px solid rgba(196, 181, 253, 0.7);
       background: #fff;
@@ -611,32 +604,6 @@
       flex: 1;
       min-width: 185px;
     }
-    .upi-app-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.4rem;
-    }
-    .btn-phonepe {
-      background: linear-gradient(135deg, #6739b7, #5f259f);
-      color: #fff;
-      padding: 0.5rem 0.45rem;
-      font-size: 0.8rem;
-      box-shadow: 0 4px 12px rgba(95, 37, 159, 0.28);
-    }
-    .btn-gpay {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      padding: 0.5rem 0.45rem;
-      font-size: 0.8rem;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    }
-    .btn-paytm {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff;
-      padding: 0.5rem 0.45rem;
-      font-size: 0.8rem;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
-    }
 
     .meetup-tip {
       background: rgba(245, 243, 255, 0.85);
@@ -648,7 +615,6 @@
       margin-top: 0.6rem;
     }
 
-    /* OriginOS System Sheet Modals */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -910,7 +876,7 @@
         <div>
           <span class="hero-tag">✦ Campus Peer-to-Peer Marketplace</span>
           <h2>Buy & Sell Smarter on Campus</h2>
-          <p>Verified student listings • Direct PhonePe / GPay & WhatsApp connect • Free re-unlock protection</p>
+          <p>Verified student listings • Scan QR or Copy UPI & WhatsApp connect • Free re-unlock protection</p>
         </div>
         <button class="btn btn-primary" onclick="requireAuth(() => openModal('sellModal'))">+ Post Your Item</button>
       </div>
@@ -1062,19 +1028,15 @@
 
         <div class="fee-box">
           <h4>💳 One-Time Listing Fee: ₹25</h4>
-          <p>Tap your UPI app below (or scan/save QR) to pay <strong>₹25</strong> to <strong>7829179517@ybl</strong>, then enter your 12-digit UTR ID.</p>
+          <p>Save/scan the QR or copy the UPI ID/number below to pay <strong>₹25</strong> inside PhonePe, GPay, or Paytm, then enter your 12-digit UTR ID.</p>
           <div class="upi-pay-panel">
             <div class="upi-qr-wrap">
-              <img class="upi-qr-img" id="sellUpiQr" alt="UPI QR 7829179517@ybl" />
-              <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem; font-size:0.72rem; min-height:28px;" onclick="downloadUpiQr()">📥 Save QR</button>
+              <img class="upi-qr-img" id="sellUpiQr" alt="PhonePe QR 7829179517@ybl" />
+              <button type="button" class="btn btn-primary" style="padding:0.28rem 0.65rem; font-size:0.74rem; min-height:30px;" onclick="downloadUpiQr()">📥 Save QR</button>
             </div>
             <div class="upi-pay-actions">
-              <div class="upi-app-row">
-                <a class="btn btn-phonepe" id="sellPhonePeLink" href="#">PhonePe</a>
-                <a class="btn btn-gpay" id="sellGPayLink" href="#">GPay</a>
-                <a class="btn btn-paytm" id="sellPaytmLink" href="#">Paytm</a>
-              </div>
-              <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: 7829179517@ybl</button>
+              <button type="button" class="btn btn-dark" onclick="copyUpiId()">📋 Copy UPI: 7829179517@ybl</button>
+              <button type="button" class="btn btn-outline" onclick="copyUpiNumber()">📱 Copy Number: 7829179517</button>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
@@ -1119,6 +1081,7 @@
     const SUPABASE_KEY = 'sb_publishable_Yy8A_l98IdGAYYTjpGAUig_oZ5j6sB8';
     const ADMIN_EMAIL = 'pawankadrolli@gmail.com';
     const ADMIN_UPI_ID = '7829179517@ybl';
+    const ADMIN_UPI_NUMBER = '7829179517';
     const UNLOCK_FEE_RS = 25;
 
     const persistentAuthStorage = (() => {
@@ -1161,40 +1124,27 @@
     let currentProfileTab = 'listings';
     let isSignUpMode = false;
 
-    /* Direct App-Specific UPI Intents (Bypasses Android multi-app chooser & "Add Bank" loop) */
-    function getUpiQueryParams() {
-      return `pa=${encodeURIComponent(ADMIN_UPI_ID)}&pn=${encodeURIComponent('Pavan Kadrolli')}&cu=INR`;
-    }
     function buildAppUpiLinks() {
-      const q = getUpiQueryParams();
       return {
-        phonepe: `phonepe://pay?${q}`,
-        gpay: `tez://upi/pay?${q}`,
-        paytm: `paytmmp://pay?${q}`,
-        qr: `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent('upi://pay?' + q)}`
+        qr: './qr.png'
       };
     }
     function copyUpiId() {
       navigator.clipboard?.writeText(ADMIN_UPI_ID);
-      showToast(`Copied UPI ID: ${ADMIN_UPI_ID}`);
+      showToast(`Copied UPI ID: ${ADMIN_UPI_ID} — paste in PhonePe/GPay`);
     }
-    async function downloadUpiQr() {
-      const qrUrl = buildAppUpiLinks().qr;
-      try {
-        const res = await fetch(qrUrl);
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = 'CampusCart-UPI-QR.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(blobUrl);
-        showToast('QR saved! Open PhonePe/GPay → Scan QR → Upload from Gallery.');
-      } catch (_) {
-        window.open(qrUrl, '_blank');
-      }
+    function copyUpiNumber() {
+      navigator.clipboard?.writeText(ADMIN_UPI_NUMBER);
+      showToast(`Copied Number: ${ADMIN_UPI_NUMBER} — paste in PhonePe/GPay`);
+    }
+    function downloadUpiQr() {
+      const a = document.createElement('a');
+      a.href = './qr.png';
+      a.download = 'CampusCart-PhonePe-QR.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('QR saved! Open PhonePe/GPay → Scan QR → Upload from Gallery.');
     }
 
     function extractWhatsAppUrl(contactStr, itemTitle) {
@@ -1275,9 +1225,6 @@
     async function initApp() {
       const upiLinks = buildAppUpiLinks();
       document.getElementById('sellUpiQr').src = upiLinks.qr;
-      document.getElementById('sellPhonePeLink').href = upiLinks.phonepe;
-      document.getElementById('sellGPayLink').href = upiLinks.gpay;
-      document.getElementById('sellPaytmLink').href = upiLinks.paytm;
 
       try {
         const { data: { session } } = await window.sb.auth.getSession();
@@ -1558,20 +1505,16 @@
         <div class="fee-box">
           <h4>💳 Instant Seller Details Unlock — ₹${totalFee}</h4>
           <p><strong>Item(s):</strong> ${titles}</p>
-          <p>1. Tap your UPI app below (or save/scan QR) to pay <strong>₹${totalFee}</strong> to <strong>${ADMIN_UPI_ID}</strong>.<br/>
+          <p>1. Save/scan the QR or copy the UPI ID/number below to pay <strong>₹${totalFee}</strong> inside PhonePe, GPay, or Paytm.<br/>
              2. Paste your <strong>12-digit UPI UTR Number</strong> below to reveal the seller's <strong>name, WhatsApp & hostel</strong> immediately.</p>
           <div class="upi-pay-panel">
             <div class="upi-qr-wrap">
-              <img class="upi-qr-img" src="${upiLinks.qr}" alt="UPI QR ${ADMIN_UPI_ID}" />
-              <button type="button" class="btn btn-outline" style="padding:0.25rem 0.55rem; font-size:0.72rem; min-height:28px;" onclick="downloadUpiQr()">📥 Save QR</button>
+              <img class="upi-qr-img" src="${upiLinks.qr}" alt="PhonePe QR ${ADMIN_UPI_ID}" />
+              <button type="button" class="btn btn-primary" style="padding:0.28rem 0.65rem; font-size:0.74rem; min-height:30px;" onclick="downloadUpiQr()">📥 Save QR</button>
             </div>
             <div class="upi-pay-actions">
-              <div class="upi-app-row">
-                <a class="btn btn-phonepe" href="${upiLinks.phonepe}">PhonePe</a>
-                <a class="btn btn-gpay" href="${upiLinks.gpay}">GPay</a>
-                <a class="btn btn-paytm" href="${upiLinks.paytm}">Paytm</a>
-              </div>
-              <button type="button" class="btn btn-outline" onclick="copyUpiId()">📋 Copy UPI: ${ADMIN_UPI_ID}</button>
+              <button type="button" class="btn btn-dark" onclick="copyUpiId()">📋 Copy UPI: ${ADMIN_UPI_ID}</button>
+              <button type="button" class="btn btn-outline" onclick="copyUpiNumber()">📱 Copy Number: ${ADMIN_UPI_NUMBER}</button>
             </div>
           </div>
         </div>
